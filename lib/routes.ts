@@ -1,6 +1,5 @@
 export const routes = {
   home: "/",
-  gua: "/gua",
   quiz: "/quiz",
   quizComplete: "/quiz/complete",
   quizGenerating: "/quiz/generating",

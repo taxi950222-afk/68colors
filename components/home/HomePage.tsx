@@ -28,20 +28,12 @@ export function HomePage() {
             人格不是标签，而是一种颜色。
           </p>
 
-          <div className="mt-10 flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              href={routes.quiz}
-              className="inline-flex min-h-11 w-full touch-manipulation items-center justify-center rounded-full bg-foreground px-6 text-[15px] font-medium text-background transition-opacity active:opacity-80 sm:w-auto sm:min-w-[220px]"
-            >
-              开始测试
-            </Link>
-            <Link
-              href={routes.gua}
-              className="inline-flex min-h-11 w-full touch-manipulation items-center justify-center rounded-full border border-border px-6 text-[15px] font-medium text-foreground transition-opacity active:opacity-80 sm:w-auto sm:min-w-[160px]"
-            >
-              摇一卦
-            </Link>
-          </div>
+          <Link
+            href={routes.quiz}
+            className="mt-10 inline-flex min-h-11 w-full touch-manipulation items-center justify-center rounded-full bg-foreground px-6 text-[15px] font-medium text-background transition-opacity active:opacity-80 sm:w-auto sm:min-w-[220px]"
+          >
+            开始测试
+          </Link>
         </div>
 
         <p className="mt-auto pb-6 pt-10 text-[11px] leading-5 text-muted/70">
