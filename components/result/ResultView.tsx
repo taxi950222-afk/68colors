@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ScoreBars } from "@/components/result/ScoreBars";
 import { ShareActions } from "@/components/share/ShareActions";
 import {
@@ -10,7 +10,7 @@ import {
   getQuizDraftSnapshot,
   subscribeQuizDraft,
 } from "@/lib/quiz/draft";
-import { buildResultFromAnswers } from "@/lib/result/buildResult";
+import { buildResultFromAnswers, type ChromaResult } from "@/lib/result/buildResult";
 import { routes } from "@/lib/routes";
 
 export function ResultView() {
@@ -26,11 +26,11 @@ export function ResultView() {
     () => (isClient ? buildResultFromAnswers(draft.answers) : null),
     [draft.answers, isClient],
   );
-  const held = useRef(result);
-  if (result) {
-    held.current = result;
+  const [held, setHeld] = useState<ChromaResult | null>(null);
+  if (result && result !== held) {
+    setHeld(result);
   }
-  const view = result ?? held.current;
+  const view = result ?? held;
 
   useEffect(() => {
     if (isClient && !result && !leaving.current) {

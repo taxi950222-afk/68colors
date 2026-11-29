@@ -71,3 +71,40 @@ body {
     opacity: 0.32;
   }
 }
+
+.gua-orb {
+  filter: blur(64px);
+  opacity: 0.24;
+}
+
+.gua-orb-gold {
+  background: oklch(0.78 0.12 85);
+}
+
+.gua-orb-ember {
+  background: oklch(0.58 0.14 45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gua-orb {
+    animation: chroma-breathe 12s ease-in-out infinite;
+  }
+
+  .gua-orb-ember {
+    animation-delay: -5s;
+  }
+
+  .gua-shake {
+    animation: gua-shake 0.5s ease-in-out infinite;
+  }
+}
+
+@keyframes gua-shake {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(8deg) translateY(-6px);
+  }
+}

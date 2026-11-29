@@ -1,5 +1,7 @@
 # 人格色谱 · Phase 12 全链路 QA
 
+> `public-site` 分支已取消专属链接与 License。下文中的授权、Admin、订单、Supabase 描述仅适用于 `master` 原版。
+
 日期：2026-10-11  
 仓库：`personality-chroma`  
 本机验证：`vitest` 57 通过 · `tsc --noEmit` 通过 · `eslint` 通过  
