@@ -1,13 +1,23 @@
 import { isChoice } from "@/lib/quiz/choices";
-import { QUESTIONS } from "@/lib/quiz/questions";
+import { isReverse, QUESTIONS } from "@/lib/quiz/questions";
 import type { Choice, Dimension, Question } from "@/types/quiz";
 
-export const DIMENSION_QUESTION_COUNT = 7;
+export const DIMENSION_QUESTION_COUNT = 5;
 export const DIMENSION_MAX_RAW = DIMENSION_QUESTION_COUNT * 2;
 
 export type Band = "low" | "mid" | "high";
 
+/** Normalized 0–100 scores plus per-dimension raw totals (0–10). */
 export type ChromaScores = {
+  redRaw: number;
+  greenRaw: number;
+  blueRaw: number;
+  redScore: number;
+  greenScore: number;
+  blueScore: number;
+};
+
+export type NormalizedScores = {
   redScore: number;
   greenScore: number;
   blueScore: number;
@@ -20,9 +30,13 @@ export class ScoringError extends Error {
   }
 }
 
+/**
+ * Positive: A=2, B=1, C=0.
+ * Reverse:  A=0, B=1, C=2.
+ */
 export function choicePoints(choice: Choice, reverse: boolean): 0 | 1 | 2 {
   const forward: 0 | 1 | 2 =
-    choice === "very" ? 2 : choice === "somewhat" ? 1 : 0;
+    choice === "A" ? 2 : choice === "B" ? 1 : 0;
   return reverse ? ((2 - forward) as 0 | 1 | 2) : forward;
 }
 
@@ -67,7 +81,7 @@ export function dimensionRawScore(
     if (!isChoice(choice)) {
       throw new ScoringError(`Missing answer for ${question.id}.`);
     }
-    raw += choicePoints(choice, question.reverse);
+    raw += choicePoints(choice, isReverse(question));
   }
   return raw;
 }
@@ -76,9 +90,28 @@ export function scoreAnswers(
   answers: Record<string, Choice>,
   questions: readonly Question[] = QUESTIONS,
 ): ChromaScores {
+  const redRaw = dimensionRawScore(answers, "red", questions);
+  const greenRaw = dimensionRawScore(answers, "green", questions);
+  const blueRaw = dimensionRawScore(answers, "blue", questions);
   return {
-    redScore: normalizeScore(dimensionRawScore(answers, "red", questions)),
-    greenScore: normalizeScore(dimensionRawScore(answers, "green", questions)),
-    blueScore: normalizeScore(dimensionRawScore(answers, "blue", questions)),
+    redRaw,
+    greenRaw,
+    blueRaw,
+    redScore: normalizeScore(redRaw),
+    greenScore: normalizeScore(greenRaw),
+    blueScore: normalizeScore(blueRaw),
+  };
+}
+
+export function withOptionalRaw(
+  scores: NormalizedScores & Partial<Pick<ChromaScores, "redRaw" | "greenRaw" | "blueRaw">>,
+): ChromaScores {
+  return {
+    redScore: scores.redScore,
+    greenScore: scores.greenScore,
+    blueScore: scores.blueScore,
+    redRaw: scores.redRaw ?? Number.NaN,
+    greenRaw: scores.greenRaw ?? Number.NaN,
+    blueRaw: scores.blueRaw ?? Number.NaN,
   };
 }

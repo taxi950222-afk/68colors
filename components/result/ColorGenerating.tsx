@@ -3,8 +3,11 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { scoresToPersonalColor } from "@/lib/color/colorEngine";
-import { DIMENSION_EN, DIMENSION_LABELS } from "@/lib/copy/dimensions";
+import {
+  relativeLuminanceFromRgb,
+  scoresToPersonalColor,
+} from "@/lib/color/colorEngine";
+import { DIMENSION_EN, DIMENSION_FULL } from "@/lib/copy/dimensions";
 import {
   getQuizDraftServerSnapshot,
   getQuizDraftSnapshot,
@@ -66,10 +69,11 @@ export function ColorGenerating() {
             : scoresToPersonalColor(0, 0, result.scores.blueScore);
       return {
         key,
-        name: DIMENSION_LABELS[key],
+        name: DIMENSION_FULL[key],
         english: DIMENSION_EN[key],
         hex: personal.hex,
-        labelColor: personal.oklch.l > 0.62 ? "#111113" : "#f4f4f5",
+        labelColor:
+          relativeLuminanceFromRgb(personal.rgb) > 0.45 ? "#111113" : "#f4f4f5",
         x: point.x,
         y: point.y,
       };

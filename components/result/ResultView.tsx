@@ -44,7 +44,7 @@ export function ResultView() {
     );
   }
 
-  const { color, name, scores, theme, copy } = view;
+  const { color, scores, theme, copy, persona } = view;
 
   return (
     <div
@@ -75,21 +75,29 @@ export function ResultView() {
           你的颜色是
         </p>
         <h1
-          className="mt-2 text-5xl font-semibold tracking-tight sm:text-6xl"
+          className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl"
           style={{ color: color.hex }}
         >
-          {name}
+          {persona.exclusiveColorName}
         </h1>
+        <p className="mt-4 text-[15px] leading-6" style={{ color: theme.muted }}>
+          人格称号
+          <span className="ml-2 font-medium" style={{ color: theme.text }}>
+            {persona.personaTitle}
+          </span>
+        </p>
         <p
-          className="mt-5 font-mono text-[2rem] leading-none tracking-wide sm:text-5xl"
+          className="mt-6 font-mono text-xl leading-none tracking-wide sm:text-2xl"
           style={{ color: color.hex }}
         >
           {color.hex}
         </p>
-        <p className="mt-3 font-mono text-xs leading-5" style={{ color: theme.muted }}>
+        <p className="mt-2 font-mono text-xs leading-5" style={{ color: theme.muted }}>
           RGB {color.rgb.r}, {color.rgb.g}, {color.rgb.b}
-          <br />
-          {color.oklchString}
+        </p>
+
+        <p className="mt-6 text-sm leading-6" style={{ color: theme.muted }}>
+          {persona.keywords.join(" · ")}
         </p>
 
         <section
@@ -97,16 +105,32 @@ export function ResultView() {
           style={{ backgroundColor: theme.surface, border: `1px solid ${theme.border}` }}
         >
           <h2 className="text-sm font-medium">你的色谱</h2>
+          <p className="mt-2 text-xs leading-5" style={{ color: theme.muted }}>
+            能动性 · 联结性 · 探究性相互独立，共同决定专属颜色，不是互斥的人格类型。
+          </p>
           <div className="mt-5">
             <ScoreBars scores={scores} />
           </div>
         </section>
 
-        <section className="mt-10 flex flex-col gap-5 text-[15px] leading-7">
-          <p>{copy.combo}</p>
-          <p>{copy.red}</p>
-          <p>{copy.green}</p>
-          <p>{copy.blue}</p>
+        <section className="mt-10 flex flex-col gap-6 text-[15px] leading-7">
+          <div>
+            <h2 className="text-sm font-medium">核心特征</h2>
+            <p className="mt-3">{persona.coreDescription}</p>
+          </div>
+          <div
+            className="rounded-[20px] p-4"
+            style={{ backgroundColor: theme.surface, border: `1px solid ${theme.border}` }}
+          >
+            <h3 className="text-sm font-medium">独特魅力</h3>
+            <p className="mt-2">{persona.charm}</p>
+          </div>
+          <div>
+            <h3 className="text-sm font-medium">个性寄语</h3>
+            <p className="mt-3 text-[1.05rem] font-medium leading-8" style={{ color: color.hex }}>
+              {persona.closing}
+            </p>
+          </div>
         </section>
 
         <ShareActions result={view} />

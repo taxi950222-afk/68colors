@@ -22,7 +22,7 @@ export function HomePage() {
             人格色谱
           </h1>
           <p className="mt-5 max-w-[22rem] text-[1.05rem] leading-7 text-muted">
-            21个问题，生成属于你的专属颜色。
+            15个问题，生成属于你的专属颜色。
           </p>
           <p className="mt-4 max-w-[22rem] text-sm leading-6 text-muted/80">
             人格不是标签，而是一种颜色。

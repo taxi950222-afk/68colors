@@ -13,15 +13,20 @@ describe("color names follow appearance", () => {
     expect(GREEN_TEAL_NAMES).toContain(name);
   });
 
-  it("keeps green-dominant scores in the green name family", () => {
+  it("keeps green-dominant scores in a green-family exclusive color name", () => {
     const result = buildResultFromScores({
-      redScore: 18,
-      greenScore: 72,
-      blueScore: 41,
+      redScore: 20,
+      greenScore: 100,
+      blueScore: 30,
     });
     expect(result.color.rgb.g).toBeGreaterThan(result.color.rgb.r);
     expect(result.color.rgb.g).toBeGreaterThan(result.color.rgb.b);
-    expect(INDIGO_NAMES).not.toContain(result.name);
+    expect(result.persona.colorIdentity.family).toBe("green");
+    expect(result.persona.fullName).toBe(
+      `${result.persona.personaTitle}${result.persona.exclusiveColorName}`,
+    );
+    expect(result.name).toBe(result.persona.fullName);
+    expect(INDIGO_NAMES).not.toContain(result.persona.exclusiveColorName);
   });
 
   it("reserves 靛蓝 for blue-indigo hues", () => {

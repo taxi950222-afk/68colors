@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "人格色谱",
-  description: "21个问题，生成属于你的专属颜色。人格不是标签，而是一种颜色。",
+  description: "15个问题，生成属于你的专属颜色。人格不是标签，而是一种颜色。",
 };
 
 export const viewport: Viewport = {

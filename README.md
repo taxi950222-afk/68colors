@@ -2,6 +2,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 The `public-site` branch is a public quiz: visitors can start the test from the homepage with no license link, login, or purchase. The original licensed product remains on `master`.
 
+Quiz engine (V2): 15 formal items (5 per Agency / Relatedness / Inquiry), A/B/C scoring, personal color via `round(score * 255 / 100)` RGB channels. Question bank lives in `lib/quiz/questions.ts`; draft key `chroma.quiz.draft.v3`.
+
 ## Getting Started
 
 First, run the development server:

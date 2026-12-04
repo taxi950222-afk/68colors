@@ -1,16 +1,19 @@
+/**
+ * Personality color (product truth):
+ *   R = round(redScore * 2.55), G/B likewise → HEX
+ *
+ * Visual layer (`oklch` / `oklchString`): derived from that same RGB for
+ * theme and color-name only. Do not treat OKLCH as the scoring mapping.
+ */
+
 export type PersonalColor = {
   hex: string;
   rgb: { r: number; g: number; b: number };
+  /** Display/theme derivation from the personality RGB — not the score mapping. */
   oklch: { l: number; c: number; h: number };
   oklchString: string;
 };
 
-const RED_HUE = 25;
-const GREEN_HUE = 145;
-const BLUE_HUE = 255;
-const ZERO_HUE = 280;
-const WEIGHT_EPSILON = 1e-6;
-const MAG_EPSILON = 1e-6;
 const HEX_PATTERN = /^#[0-9A-F]{6}$/;
 
 export function clampScore(value: number): number {
@@ -20,31 +23,32 @@ export function clampScore(value: number): number {
   return Math.min(100, Math.max(0, value));
 }
 
+export function scoreToChannel(score: number): number {
+  // Equivalent to round(score * 2.55); use 255/100 to avoid float error at 50 → 127.5.
+  return Math.round((clampScore(score) * 255) / 100);
+}
+
 export function scoresToPersonalColor(
   redScore: number,
   greenScore: number,
   blueScore: number,
 ): PersonalColor {
-  const red = clampScore(redScore) / 100;
-  const green = clampScore(greenScore) / 100;
-  const blue = clampScore(blueScore) / 100;
-  const oklch = scoresToOklch(red, green, blue);
-  const mapped = mapOklchToSrgb(oklch.l, oklch.c, oklch.h);
   const rgb = {
-    r: toChannel(mapped.r),
-    g: toChannel(mapped.g),
-    b: toChannel(mapped.b),
+    r: scoreToChannel(redScore),
+    g: scoreToChannel(greenScore),
+    b: scoreToChannel(blueScore),
   };
   const hex = `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`;
+  const oklch = srgbToOklch(rgb.r / 255, rgb.g / 255, rgb.b / 255);
   const result: PersonalColor = {
     hex,
     rgb,
     oklch: {
-      l: roundTo(mapped.l, 4),
-      c: roundTo(mapped.c, 4),
-      h: roundTo(mapped.h, 2),
+      l: roundTo(oklch.l, 4),
+      c: roundTo(oklch.c, 4),
+      h: roundTo(oklch.h, 2),
     },
-    oklchString: `oklch(${roundTo(mapped.l, 4)} ${roundTo(mapped.c, 4)} ${roundTo(mapped.h, 2)})`,
+    oklchString: `oklch(${roundTo(oklch.l, 4)} ${roundTo(oklch.c, 4)} ${roundTo(oklch.h, 2)})`,
   };
   assertLegalColor(result);
   return result;
@@ -63,36 +67,46 @@ export function oklchToHex(l: number, c: number, h: number): string {
   return hex;
 }
 
-function scoresToOklch(
-  red: number,
-  green: number,
-  blue: number,
+/** Relative luminance 0–1 for contrast / label color decisions. */
+export function relativeLuminanceFromRgb(rgb: {
+  r: number;
+  g: number;
+  b: number;
+}): number {
+  return (
+    0.2126 * toLinear(rgb.r / 255) +
+    0.7152 * toLinear(rgb.g / 255) +
+    0.0722 * toLinear(rgb.b / 255)
+  );
+}
+
+function srgbToOklch(
+  r: number,
+  g: number,
+  b: number,
 ): { l: number; c: number; h: number } {
-  const sum = red + green + blue;
-  if (sum < WEIGHT_EPSILON) {
-    return { l: 0.32, c: 0.035, h: ZERO_HUE };
-  }
-
-  const x =
-    red * Math.cos(degToRad(RED_HUE)) +
-    green * Math.cos(degToRad(GREEN_HUE)) +
-    blue * Math.cos(degToRad(BLUE_HUE));
-  const y =
-    red * Math.sin(degToRad(RED_HUE)) +
-    green * Math.sin(degToRad(GREEN_HUE)) +
-    blue * Math.sin(degToRad(BLUE_HUE));
-  const magnitude = Math.hypot(x, y);
-  const mean = sum / 3;
-  const spread = Math.max(red, green, blue) - Math.min(red, green, blue);
-  const lightness = clamp(0.32 + 0.38 * mean - 0.06 * spread, 0.28, 0.72);
-  const chroma = clamp(0.04 + 0.14 * (magnitude / sum) + 0.04 * mean, 0.02, 0.22);
-  const hue =
-    magnitude < MAG_EPSILON ? ZERO_HUE : normalizeHue(radToDeg(Math.atan2(y, x)));
-
+  const lr = toLinear(r);
+  const lg = toLinear(g);
+  const lb = toLinear(b);
+  const l =
+    0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+  const m =
+    0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+  const s =
+    0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+  const l_ = Math.cbrt(l);
+  const m_ = Math.cbrt(m);
+  const s_ = Math.cbrt(s);
+  const L = 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_;
+  const a = 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_;
+  const bOk = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_;
+  const C = Math.hypot(a, bOk);
+  const H =
+    C < 1e-8 ? 0 : normalizeHue((Math.atan2(bOk, a) * 180) / Math.PI);
   return {
-    l: Number.isFinite(lightness) ? lightness : 0.32,
-    c: Number.isFinite(chroma) ? chroma : 0.02,
-    h: Number.isFinite(hue) ? hue : ZERO_HUE,
+    l: clamp(L, 0, 1),
+    c: Math.max(0, C),
+    h: H,
   };
 }
 
@@ -143,7 +157,7 @@ function oklchToLinearSrgb(
   c: number,
   h: number,
 ): { r: number; g: number; b: number } {
-  const hue = degToRad(h);
+  const hue = (h * Math.PI) / 180;
   const a = c * Math.cos(hue);
   const b = c * Math.sin(hue);
   const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
@@ -164,6 +178,11 @@ function linearToSrgb(channel: number): number {
   const encoded =
     abs <= 0.0031308 ? 12.92 * abs : 1.055 * abs ** (1 / 2.4) - 0.055;
   return clamp(Math.sign(channel) * encoded, 0, 1);
+}
+
+function toLinear(channel: number): number {
+  const value = channel;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
 function inUnitGamut(rgb: { r: number; g: number; b: number }): boolean {
@@ -205,14 +224,6 @@ function assertLegalColor(color: PersonalColor): void {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
-}
-
-function degToRad(degrees: number): number {
-  return (degrees * Math.PI) / 180;
-}
-
-function radToDeg(radians: number): number {
-  return (radians * 180) / Math.PI;
 }
 
 function normalizeHue(degrees: number): number {

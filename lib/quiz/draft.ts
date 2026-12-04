@@ -2,10 +2,16 @@ import { isChoice } from "@/lib/quiz/choices";
 import { PAGE_COUNT, QUESTIONS } from "@/lib/quiz/questions";
 import type { Choice, QuizDraft } from "@/types/quiz";
 
-export const QUIZ_DRAFT_KEY = "chroma.quiz.draft.v1";
+/**
+ * v3 = formal V2 question bank.
+ * Ignores v1 (21-q / very|somewhat|not) and v2 placeholder drafts so old
+ * answers cannot produce a new-bank result.
+ */
+export const QUIZ_DRAFT_KEY = "chroma.quiz.draft.v3";
+export const QUIZ_DRAFT_VERSION = 3 as const;
 
 const EMPTY_DRAFT: QuizDraft = {
-  version: 1,
+  version: QUIZ_DRAFT_VERSION,
   pageIndex: 0,
   answers: {},
   updatedAt: 0,
@@ -52,7 +58,7 @@ export function clearQuizDraft(): void {
 export function writeQuizDraft(draft: QuizDraft): void {
   const next: QuizDraft = {
     ...draft,
-    version: 1,
+    version: QUIZ_DRAFT_VERSION,
     updatedAt: Date.now(),
   };
   const raw = JSON.stringify(next);
@@ -98,6 +104,10 @@ function normalizeDraft(value: unknown): QuizDraft {
   }
 
   const record = value as Record<string, unknown>;
+  if (record.version !== QUIZ_DRAFT_VERSION) {
+    return EMPTY_DRAFT;
+  }
+
   const answers: Record<string, Choice> = {};
   if (record.answers && typeof record.answers === "object") {
     for (const question of QUESTIONS) {
@@ -112,7 +122,7 @@ function normalizeDraft(value: unknown): QuizDraft {
   const pageIndex = firstOpen === -1 ? PAGE_COUNT - 1 : firstOpen;
 
   return {
-    version: 1,
+    version: QUIZ_DRAFT_VERSION,
     pageIndex,
     answers,
     updatedAt: typeof record.updatedAt === "number" ? record.updatedAt : 0,

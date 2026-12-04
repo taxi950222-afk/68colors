@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isLegalHex,
+  scoreToChannel,
   scoresToPersonalColor,
 } from "@/lib/color/colorEngine";
 
@@ -14,58 +15,64 @@ const CASES = [
   { label: "82/64/37", red: 82, green: 64, blue: 37 },
 ] as const;
 
-function expectLegalColor(red: number, green: number, blue: number) {
-  const color = scoresToPersonalColor(red, green, blue);
-  expect(isLegalHex(color.hex)).toBe(true);
-  expect(Number.isFinite(color.rgb.r)).toBe(true);
-  expect(Number.isFinite(color.rgb.g)).toBe(true);
-  expect(Number.isFinite(color.rgb.b)).toBe(true);
-  expect(Number.isFinite(color.oklch.l)).toBe(true);
-  expect(Number.isFinite(color.oklch.c)).toBe(true);
-  expect(Number.isFinite(color.oklch.h)).toBe(true);
-  expect(color.hex).not.toContain("NaN");
-  expect(color.oklchString).not.toContain("NaN");
-  expect(color.oklchString).not.toContain("Infinity");
-  for (const channel of [color.rgb.r, color.rgb.g, color.rgb.b]) {
-    expect(channel).toBeGreaterThanOrEqual(0);
-    expect(channel).toBeLessThanOrEqual(255);
-    expect(Number.isInteger(channel)).toBe(true);
-  }
-  expect(color.oklch.l).toBeGreaterThan(0);
-  expect(color.oklch.l).toBeLessThan(1);
-  expect(color.oklch.c).toBeGreaterThanOrEqual(0);
-  expect(color.oklch.h).toBeGreaterThanOrEqual(0);
-  expect(color.oklch.h).toBeLessThan(360);
-  return color;
-}
+describe("scoreToChannel", () => {
+  it("maps boundary scores to 0 and 255", () => {
+    expect(scoreToChannel(0)).toBe(0);
+    expect(scoreToChannel(100)).toBe(255);
+  });
+
+  it("maps mid score with round(score * 255 / 100)", () => {
+    expect(scoreToChannel(50)).toBe(Math.round((50 * 255) / 100));
+    expect(scoreToChannel(82)).toBe(Math.round((82 * 255) / 100));
+  });
+});
 
 describe("scoresToPersonalColor", () => {
-  it.each(CASES)("produces a legal color for $label", ({ red, green, blue }) => {
-    expectLegalColor(red, green, blue);
+  it.each(CASES)("maps $label with RGB = round(score * 255 / 100)", ({ red, green, blue }) => {
+    const color = scoresToPersonalColor(red, green, blue);
+    expect(color.rgb).toEqual({
+      r: Math.round((red * 255) / 100),
+      g: Math.round((green * 255) / 100),
+      b: Math.round((blue * 255) / 100),
+    });
+    expect(isLegalHex(color.hex)).toBe(true);
+    expect(color.hex).toBe(
+      `#${[color.rgb.r, color.rgb.g, color.rgb.b]
+        .map((channel) => channel.toString(16).toUpperCase().padStart(2, "0"))
+        .join("")}`,
+    );
+    expect(Number.isFinite(color.oklch.l)).toBe(true);
+    expect(Number.isFinite(color.oklch.c)).toBe(true);
+    expect(Number.isFinite(color.oklch.h)).toBe(true);
   });
 
-  it("keeps 100/0/0 in the warm red region", () => {
+  it("keeps 100/0/0 as pure red #FF0000", () => {
     const color = scoresToPersonalColor(100, 0, 0);
-    expect(color.rgb.r).toBeGreaterThan(color.rgb.g);
-    expect(color.rgb.r).toBeGreaterThan(color.rgb.b);
-    expect(color.oklch.h).toBeGreaterThan(0);
-    expect(color.oklch.h).toBeLessThan(60);
+    expect(color.hex).toBe("#FF0000");
+    expect(color.rgb).toEqual({ r: 255, g: 0, b: 0 });
   });
 
-  it("keeps 0/100/0 in the green region", () => {
+  it("keeps 0/100/0 as pure green #00FF00", () => {
     const color = scoresToPersonalColor(0, 100, 0);
-    expect(color.rgb.g).toBeGreaterThan(color.rgb.r);
-    expect(color.rgb.g).toBeGreaterThan(color.rgb.b);
-    expect(color.oklch.h).toBeGreaterThan(100);
-    expect(color.oklch.h).toBeLessThan(180);
+    expect(color.hex).toBe("#00FF00");
+    expect(color.rgb).toEqual({ r: 0, g: 255, b: 0 });
   });
 
-  it("keeps 0/0/100 in the blue region", () => {
+  it("keeps 0/0/100 as pure blue #0000FF", () => {
     const color = scoresToPersonalColor(0, 0, 100);
-    expect(color.rgb.b).toBeGreaterThan(color.rgb.r);
-    expect(color.rgb.b).toBeGreaterThan(color.rgb.g);
-    expect(color.oklch.h).toBeGreaterThan(210);
-    expect(color.oklch.h).toBeLessThan(300);
+    expect(color.hex).toBe("#0000FF");
+    expect(color.rgb).toEqual({ r: 0, g: 0, b: 255 });
+  });
+
+  it("maps 0/0/0 to #000000 and 100/100/100 to #FFFFFF", () => {
+    expect(scoresToPersonalColor(0, 0, 0).hex).toBe("#000000");
+    expect(scoresToPersonalColor(100, 100, 100).hex).toBe("#FFFFFF");
+  });
+
+  it("maps 80/40/90 to #CC66E6", () => {
+    const color = scoresToPersonalColor(80, 40, 90);
+    expect(color.rgb).toEqual({ r: 204, g: 102, b: 230 });
+    expect(color.hex).toBe("#CC66E6");
   });
 
   it("does not collapse distinct score triples onto one hex", () => {
@@ -75,9 +82,9 @@ describe("scoresToPersonalColor", () => {
     expect(new Set(hexes).size).toBe(CASES.length);
   });
 
-  it("absorbs non-finite and out-of-range scores", () => {
-    const color = expectLegalColor(Number.NaN, Number.POSITIVE_INFINITY, -40);
-    const zero = scoresToPersonalColor(0, 0, 0);
-    expect(color.hex).toBe(zero.hex);
+  it("absorbs non-finite and out-of-range scores as zero channels", () => {
+    const color = scoresToPersonalColor(Number.NaN, Number.POSITIVE_INFINITY, -40);
+    expect(color.hex).toBe("#000000");
+    expect(color.rgb).toEqual({ r: 0, g: 0, b: 0 });
   });
 });

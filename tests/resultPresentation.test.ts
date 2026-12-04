@@ -21,6 +21,9 @@ const FORBIDDEN = [
   "红色人格",
   "绿色人格",
   "蓝色人格",
+  "红色型",
+  "绿色型",
+  "蓝色型",
 ];
 
 describe("result presentation", () => {

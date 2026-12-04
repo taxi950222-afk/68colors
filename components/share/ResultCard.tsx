@@ -1,4 +1,4 @@
-import { DIMENSION_EN, DIMENSION_LABELS } from "@/lib/copy/dimensions";
+import { DIMENSION_EN, DIMENSION_FULL } from "@/lib/copy/dimensions";
 import type { ChromaResult } from "@/lib/result/buildResult";
 
 type ResultCardProps = {
@@ -6,7 +6,7 @@ type ResultCardProps = {
 };
 
 export function ResultCard({ result }: ResultCardProps) {
-  const { color, name, scores, theme, copy } = result;
+  const { color, scores, theme, persona } = result;
 
   return (
     <div
@@ -61,20 +61,26 @@ export function ResultCard({ result }: ResultCardProps) {
       </p>
       <p
         style={{
-          margin: "6px 0 0",
-          fontSize: 36,
-          lineHeight: 1.15,
+          margin: "8px 0 0",
+          fontSize: 42,
+          lineHeight: 1.1,
           fontWeight: 600,
           color: color.hex,
         }}
       >
-        {name}
+        {persona.exclusiveColorName}
+      </p>
+      <p style={{ margin: "10px 0 0", fontSize: 14, color: theme.muted }}>
+        人格称号
+        <span style={{ marginLeft: 8, color: theme.text, fontWeight: 500 }}>
+          {persona.personaTitle}
+        </span>
       </p>
       <p
         style={{
-          margin: "8px 0 0",
+          margin: "12px 0 0",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-          fontSize: 22,
+          fontSize: 18,
           letterSpacing: "0.04em",
           color: color.hex,
         }}
@@ -84,13 +90,13 @@ export function ResultCard({ result }: ResultCardProps) {
 
       <div style={{ marginTop: 14, display: "flex", gap: 16, fontSize: 13 }}>
         <span>
-          {DIMENSION_LABELS.red} {DIMENSION_EN.red} {scores.redScore}
+          {DIMENSION_FULL.red} {DIMENSION_EN.red} {scores.redScore}
         </span>
         <span>
-          {DIMENSION_LABELS.green} {DIMENSION_EN.green} {scores.greenScore}
+          {DIMENSION_FULL.green} {DIMENSION_EN.green} {scores.greenScore}
         </span>
         <span>
-          {DIMENSION_LABELS.blue} {DIMENSION_EN.blue} {scores.blueScore}
+          {DIMENSION_FULL.blue} {DIMENSION_EN.blue} {scores.blueScore}
         </span>
       </div>
 
@@ -103,7 +109,7 @@ export function ResultCard({ result }: ResultCardProps) {
           color: theme.muted,
         }}
       >
-        {copy.combo}
+        {persona.charm}
       </p>
     </div>
   );

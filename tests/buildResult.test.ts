@@ -12,7 +12,7 @@ describe("buildResultFromAnswers", () => {
   it("returns scores and a legal color when complete", () => {
     const answers: Record<string, Choice> = {};
     for (const question of QUESTIONS) {
-      answers[question.id] = "somewhat";
+      answers[question.id] = "B";
     }
     const result = buildResultFromAnswers(answers);
     expect(result).not.toBeNull();
@@ -20,10 +20,15 @@ describe("buildResultFromAnswers", () => {
       return;
     }
     expect(result.scores).toEqual({
+      redRaw: 5,
+      greenRaw: 5,
+      blueRaw: 5,
       redScore: 50,
       greenScore: 50,
       blueScore: 50,
     });
+    expect(result.color.hex).toBe("#808080");
+    expect(result.color.rgb).toEqual({ r: 128, g: 128, b: 128 });
     expect(isLegalHex(result.color.hex)).toBe(true);
     expect(result.name.length).toBeGreaterThan(0);
   });

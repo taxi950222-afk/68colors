@@ -1,4 +1,5 @@
-import { scoreBand, type Band, type ChromaScores } from "@/lib/scoring/scoring";
+import { DIMENSION_FULL } from "@/lib/copy/dimensions";
+import { scoreBand, type Band, type NormalizedScores } from "@/lib/scoring/scoring";
 
 export type ResultCopy = {
   red: string;
@@ -9,9 +10,13 @@ export type ResultCopy = {
 };
 
 export const RESULT_DISCLAIMER =
-  "本测试用于娱乐与自我探索，不构成专业心理测评或诊断。";
+  "本测试用于娱乐与自我探索，不构成专业心理测评或诊断。三个维度相互独立，高分与低分只表示倾向强弱，不表示优劣。";
 
-export function buildResultCopy(scores: ChromaScores): ResultCopy {
+/**
+ * Dimension explanations describe tendency strength only —
+ * never type labels (红色型等) or value judgments.
+ */
+export function buildResultCopy(scores: NormalizedScores): ResultCopy {
   const red = scoreBand(scores.redScore);
   const green = scoreBand(scores.greenScore);
   const blue = scoreBand(scores.blueScore);
@@ -20,50 +25,54 @@ export function buildResultCopy(scores: ChromaScores): ResultCopy {
     red: RED_COPY[red],
     green: GREEN_COPY[green],
     blue: BLUE_COPY[blue],
-    combo: comboCopy(red, green, blue),
+    combo: comboCopy(red, green, blue, scores),
     disclaimer: RESULT_DISCLAIMER,
   };
 }
 
 const RED_COPY: Record<Band, string> = {
-  low: "相比主动推动，你可能更愿意先观察局势，再决定是否介入。",
-  mid: "面对需要行动的时刻，你会在合适的时机推进，而不是一味等待。",
-  high: "你更倾向于主动推动事情发生。面对需要决定和行动的情况，你通常更容易从想法进入实践。",
+  low: `${DIMENSION_FULL.red}（Agency）：你较少主动介入或推动改变，更常先观察或等待时机。这只是行动节奏上的倾向，不是缺陷。`,
+  mid: `${DIMENSION_FULL.red}（Agency）：你会在合适的时候介入现实、推动事情，也会在需要时先观望。主动性会随情境起伏。`,
+  high: `${DIMENSION_FULL.red}（Agency）：你更常主动介入现实、发起行动并推动改变。面对阻碍时也更容易寻找办法继续推进。`,
 };
 
 const GREEN_COPY: Record<Band, string> = {
-  low: "你更习惯把注意力放在事情本身，关系中的感受不一定会成为第一考虑。",
-  mid: "你会留意人与人之间的连接，也会在需要时维护关系的稳定。",
-  high: "你比较重视人与人之间的连接，也更容易关注关系中的感受与稳定。",
+  low: `${DIMENSION_FULL.green}（Relatedness）：你更关注事情本身与明确信息，不一定会深入揣测他人未说出口的感受。这是联结方式上的倾向。`,
+  mid: `${DIMENSION_FULL.green}（Relatedness）：你会理解他人并回应，也会在关系与事务之间切换。联结深度会随情境调整。`,
+  high: `${DIMENSION_FULL.green}（Relatedness）：你更常通过理解、交流与共同参与来建立联系，也更容易留意对方真正在意的地方。`,
 };
 
 const BLUE_COPY: Record<Band, string> = {
-  low: "相比长时间分析，你可能更倾向于直接进入行动。",
-  mid: "你会在理解与行动之间切换，既收集信息，也不让分析无限延长。",
-  high: "面对不确定时，你更愿意先把问题看清楚，再决定怎么走。",
+  low: `${DIMENSION_FULL.blue}（Inquiry）：你更常先把握可用信息并行动，不一定持续深挖机制。这是认识方式上的倾向，不是不足。`,
+  mid: `${DIMENSION_FULL.blue}（Inquiry）：你会在需要时查找解释与比较信息，也会在够用时停下。探究深度随问题而定。`,
+  high: `${DIMENSION_FULL.blue}（Inquiry）：你更常通过观察、分析与寻找原因来理解事物机制，也更容易把解释补全。`,
 };
 
-function comboCopy(red: Band, green: Band, blue: Band): string {
+function comboCopy(
+  red: Band,
+  green: Band,
+  blue: Band,
+  scores: NormalizedScores,
+): string {
   const highs = [
-    red === "high" ? "red" : null,
-    green === "high" ? "green" : null,
-    blue === "high" ? "blue" : null,
-  ].filter((item): item is "red" | "green" | "blue" => item !== null);
+    red === "high" ? DIMENSION_FULL.red : null,
+    green === "high" ? DIMENSION_FULL.green : null,
+    blue === "high" ? DIMENSION_FULL.blue : null,
+  ].filter((item): item is (typeof DIMENSION_FULL)[keyof typeof DIMENSION_FULL] => item !== null);
+
+  const scoreLine = `当前组合：能动性 ${scores.redScore} · 联结性 ${scores.greenScore} · 探究性 ${scores.blueScore}。专属颜色由这三个分数共同决定，不是单一类型标签。`;
 
   if (highs.length === 3) {
-    return "你的三种倾向都较为活跃，通常能够在行动、关系与思考之间切换。";
+    return `${scoreLine} 三种倾向都较活跃，你会在行动、联结与探究之间切换。`;
   }
-  if (highs.includes("red") && highs.includes("blue")) {
-    return "你可能同时具有较强的行动与分析倾向，容易在理解问题后迅速进入执行。";
+  if (highs.length === 2) {
+    return `${scoreLine} 相对突出的是${highs[0]}与${highs[1]}的组合，共同塑造你的色谱。`;
   }
-  if (highs.includes("red") && highs.includes("green")) {
-    return "你更容易把主动性用于人与人的协作、组织和推动。";
-  }
-  if (highs.includes("green") && highs.includes("blue")) {
-    return "你可能同时重视关系稳定与理性判断。";
+  if (highs.length === 1) {
+    return `${scoreLine} 相对更明显的是${highs[0]}，同时另两个维度仍参与你的颜色构成。`;
   }
   if (red === "low" && green === "low" && blue === "low") {
-    return "你的三种倾向都比较克制，节奏往往更慢、更内收。";
+    return `${scoreLine} 三种倾向都较克制，节奏更内收；这同样是一种有效的组合，不是缺陷。`;
   }
-  return "你的色谱由行动、连接与理解共同构成，没有单一标签可以概括。";
+  return `${scoreLine} 三个维度处于相对均衡或中等区间，颜色由整体组合呈现。`;
 }
