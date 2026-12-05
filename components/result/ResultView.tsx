@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { ScoreBars } from "@/components/result/ScoreBars";
 import { ShareActions } from "@/components/share/ShareActions";
 import { prominentInk } from "@/lib/color/theme";
-import { BRAND_MARK } from "@/lib/copy/brand";
+import { BRAND_MARK, SCOPE_HINT } from "@/lib/copy/brand";
 import {
   clearQuizDraft,
   getQuizDraftServerSnapshot,
@@ -74,10 +74,20 @@ export function ResultView() {
           data-result-capture=""
           style={{ backgroundColor: theme.background }}
         >
-        <p data-card-kicker="" className="hidden text-xs" style={{ color: theme.muted }} />
-
+        <div className="mt-2 flex items-baseline justify-between gap-3">
+          <p data-card-kicker="" className="hidden text-left text-xs" style={{ color: theme.muted }} />
+          <p data-page-hint="" className="text-left text-[11px] leading-none" style={{ color: theme.muted }}>
+            {SCOPE_HINT}
+          </p>
+          <p
+            className="ml-auto text-right font-mono text-[13px] font-normal leading-none tracking-wide"
+            style={{ color: theme.muted }}
+          >
+            {`RGB ${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}`}
+          </p>
+        </div>
         <div
-          className="mt-2 h-24 w-full rounded-[22px]"
+          className="mt-1.5 h-24 w-full rounded-[22px]"
           style={{
             backgroundColor: color.hex,
             boxShadow:
@@ -86,23 +96,19 @@ export function ResultView() {
           aria-hidden="true"
         />
 
-        <p className="mt-3 font-display text-[15px] leading-6 tracking-wide" style={{ color: theme.text }}>
+        <p className="mt-3 text-[13px] font-normal leading-5" style={{ color: theme.text }}>
           你的颜色
         </p>
         <p className="mt-0.5 font-mono text-[22px] font-medium leading-7 tracking-[0.04em]" style={{ color: color.hex }}>
           {color.hex}
         </p>
-        <p className="mt-2 text-[15px] leading-6">接近颜色</p>
+        <p className="mt-2 text-[13px] font-normal leading-5">接近颜色</p>
         <p className="mt-0.5 font-display text-[29px] font-semibold leading-none tracking-tight" style={{ color: nameInk }}>{persona.exclusiveColorName}</p>
         {detailLine ? (
           <p className="mt-1.5 text-right text-[15px] italic leading-6" style={{ color: theme.muted }}>
             {detailLine}
           </p>
         ) : null}
-        <p className="mt-1.5 text-left font-mono text-[15px] leading-6 tracking-wide" style={{ color: theme.muted }}>
-          {`RGB ${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}`}
-        </p>
-
         <section
           className="mt-3 rounded-2xl px-3 py-2.5"
           style={{ backgroundColor: theme.surface, border: `1px solid ${theme.border}` }}
@@ -134,15 +140,15 @@ export function ResultView() {
           ))}
         </ul>
 
-        <section className="mt-3 text-[13px] leading-5">
-          <h2 className="text-[15px] font-medium leading-6">个性寄语</h2>
+        <section className="mt-3 text-[15px] leading-6">
+          <h2 className="font-medium">个性寄语</h2>
           <p className="mt-1 font-medium" style={{ color: nameInk }}>
             {persona.closing}
           </p>
         </section>
 
-        <section className="mt-3 text-[13px] leading-5">
-          <h2 className="text-[15px] font-medium leading-6">核心特征</h2>
+        <section className="mt-3 text-[15px] leading-6">
+          <h2 className="font-medium">核心特征</h2>
           <p className="mt-1 min-h-16">{persona.coreDescription}</p>
         </section>
         </div>

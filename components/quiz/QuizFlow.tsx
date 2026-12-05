@@ -16,7 +16,7 @@ import {
   getPageQuestions,
   PAGE_COUNT,
 } from "@/lib/quiz/questions";
-import { BRAND_MARK } from "@/lib/copy/brand";
+import { BRAND_MARK, SCOPE_HINT } from "@/lib/copy/brand";
 import { routes } from "@/lib/routes";
 import type { Choice, QuizDraft } from "@/types/quiz";
 
@@ -103,6 +103,7 @@ export function QuizFlow() {
           paddingTop: "max(1.25rem, env(safe-area-inset-top))",
         }}
       >
+        <p className="mb-2 text-left text-[11px] leading-none text-muted">{SCOPE_HINT}</p>
         <QuizProgress
           pageIndex={draft.pageIndex}
           pageCount={PAGE_COUNT}
