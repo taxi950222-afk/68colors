@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 const displaySerif = Noto_Serif_SC({
   variable: "--font-serif",
-  weight: "600",
+  weight: ["400", "600"],
   subsets: ["latin"],
   display: "swap",
   preload: false,

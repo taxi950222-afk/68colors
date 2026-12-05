@@ -61,8 +61,13 @@ export function ResultView() {
           paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))",
         }}
       >
+        <div
+          ref={captureRef}
+          data-result-capture=""
+          style={{ backgroundColor: theme.background }}
+        >
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-xs" style={{ color: theme.muted }}>
+          <p data-card-kicker="" className="text-xs" style={{ color: theme.muted }}>
             十五个问题，一种颜色
           </p>
           <p
@@ -73,11 +78,6 @@ export function ResultView() {
           </p>
         </div>
 
-        <div
-          ref={captureRef}
-          data-result-capture=""
-          style={{ backgroundColor: theme.background }}
-        >
         <div
           className="mt-2 h-24 w-full rounded-[22px]"
           style={{

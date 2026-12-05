@@ -17,6 +17,7 @@ import {
   PAGE_COUNT,
   QUESTIONS_PER_PAGE,
 } from "@/lib/quiz/questions";
+import { BRAND_MARK } from "@/lib/copy/brand";
 import { routes } from "@/lib/routes";
 import type { Choice, QuizDraft } from "@/types/quiz";
 
@@ -126,6 +127,9 @@ export function QuizFlow() {
             {draft.pageIndex >= PAGE_COUNT - 1 ? "完成" : "下一题"}
           </button>
         </div>
+        <p className="mx-auto mt-2.5 w-full max-w-[430px] text-right font-display text-[13px] font-normal italic leading-none tracking-[0.18em] text-muted sm:max-w-xl">
+          {BRAND_MARK}
+        </p>
       </nav>
     </div>
   );

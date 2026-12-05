@@ -18,9 +18,12 @@ import { routes } from "@/lib/routes";
 const DISC = 224;
 const PAINT = 360;
 const CORE_INSET = (PAINT - DISC) / 2;
-const FULL_MS = 4000;
-const REDUCED_MS = 800;
-const TRAVEL = 3.35;
+const SLOW = 2;
+const FULL_BASE_MS = 4000 * SLOW;
+const FULL_MS = 6000;
+const PACE = FULL_MS / FULL_BASE_MS;
+const REDUCED_MS = 800 * SLOW * PACE;
+const TRAVEL = 3.35 * SLOW * PACE;
 const START_RADIUS = 86;
 const EASE_DRIFT: [number, number, number, number] = [0.22, 0.08, 0.18, 1];
 const EASE_MELT: [number, number, number, number] = [0.45, 0, 0.2, 1];
@@ -125,8 +128,8 @@ export function ColorGenerating() {
             initial={{ opacity: 0, scale: 0.72 }}
             animate={{ opacity: 0.7, scale: 1.08 }}
             transition={{
-              duration: reduceMotion ? 0.25 : 2.4,
-              delay: reduceMotion ? 0 : 1.1,
+              duration: (reduceMotion ? 0.25 : 2.4) * SLOW * PACE,
+              delay: (reduceMotion ? 0 : 1.1) * SLOW * PACE,
               ease: "easeInOut",
             }}
           />
@@ -142,8 +145,8 @@ export function ColorGenerating() {
             initial={{ opacity: 0, scale: 0.82 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
-              duration: reduceMotion ? 0.25 : 2.1,
-              delay: reduceMotion ? 0 : 1.45,
+              duration: (reduceMotion ? 0.25 : 2.1) * SLOW * PACE,
+              delay: (reduceMotion ? 0 : 1.45) * SLOW * PACE,
               ease: "easeInOut",
             }}
           />
@@ -160,15 +163,15 @@ export function ColorGenerating() {
           ))}
         </div>
 
-        <p className="text-center text-[15px] text-muted">
-          正在生成您的专属颜色。
+        <p className="text-center text-[17px] font-medium tracking-wide text-foreground">
+          正根据三色分数合成专属颜色……
         </p>
         <div
           className="mt-3 mb-8 h-1 w-44 overflow-hidden rounded-full bg-border"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="正在生成您的专属颜色。"
+          aria-label="正根据三色分数合成专属颜色……"
         >
           <motion.div
             className="h-full rounded-full bg-foreground"
@@ -216,7 +219,7 @@ function Orb({
       initial={{ x, y }}
       animate={{ x: 0, y: 0 }}
       transition={{
-        duration: reduced ? 0.2 : TRAVEL,
+        duration: reduced ? 0.2 * SLOW * PACE : TRAVEL,
         ease: EASE_DRIFT,
       }}
     >
@@ -231,7 +234,7 @@ function Orb({
         }
         transition={
           reduced
-            ? { duration: 0.2 }
+            ? { duration: 0.2 * SLOW * PACE }
             : { duration: TRAVEL, times: [0, 0.4, 0.78, 1], ease: EASE_MELT }
         }
       />
@@ -250,16 +253,20 @@ function Orb({
         }
         transition={
           reduced
-            ? { duration: 0.2 }
+            ? { duration: 0.2 * SLOW * PACE }
             : { duration: TRAVEL, times: [0, 0.42, 0.76, 1], ease: EASE_MELT }
         }
       />
       <motion.span
-        className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-[14px] tracking-wide"
-        style={{ color: labelColor }}
+        className="pointer-events-none absolute flex items-center justify-center text-center font-mono text-[11px] leading-4 tracking-wide"
+        style={{ color: labelColor, inset: CORE_INSET }}
         initial={{ opacity: 1 }}
-        animate={{ opacity: 0 }}
-        transition={{ duration: reduced ? 0.15 : 1.55, ease: "easeOut" }}
+        animate={reduced ? { opacity: 0.2 } : { opacity: [1, 0.92, 0.45, 0] }}
+        transition={
+          reduced
+            ? { duration: 0.2 * SLOW * PACE }
+            : { duration: TRAVEL, times: [0, 0.42, 0.76, 1], ease: EASE_MELT }
+        }
       >
         {hex}
       </motion.span>
