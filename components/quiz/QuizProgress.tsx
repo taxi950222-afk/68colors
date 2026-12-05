@@ -10,7 +10,7 @@ export function QuizProgress({ pageIndex, pageCount, label }: QuizProgressProps)
 
   return (
     <header className="flex flex-col gap-3">
-      <p className="font-mono text-[13px] tabular-nums tracking-wide text-muted">
+      <p className="text-[13px] tabular-nums text-muted">
         {label}
       </p>
       <div

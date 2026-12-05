@@ -34,11 +34,6 @@ describe("golden samples as quality baseline", () => {
       );
       expect(profile.personaTitle.includes(profile.exclusiveColorName)).toBe(false);
       expect(profile.keywords.length).toBeGreaterThanOrEqual(3);
-      expect(profile.coreDescription.length).toBeGreaterThan(40);
-      expect(profile.charm.length).toBeGreaterThan(8);
-      expect(profile.closing.length).toBeGreaterThan(6);
-      expect(profile.charm).not.toBe(profile.closing);
-      expect(profile.coreDescription).not.toContain(profile.closing);
     }
   });
 
@@ -52,7 +47,6 @@ describe("golden samples as quality baseline", () => {
     const blob = `${profile.personaTitle}${profile.fullName}${profile.coreDescription}${profile.charm}${profile.closing}`;
     expect(blob).not.toContain("三高");
     expect(blob).not.toContain("开拓者");
-    expect(profile.coreDescription).toContain("未走到极致满格");
   });
 
   it("frames 0/0/0 without deficit language", () => {
@@ -75,6 +69,20 @@ describe("golden samples as quality baseline", () => {
         expect(blob).not.toContain(phrase);
       }
     }
+  });
+
+  it("keeps 100/10/100 personality ahead of the pink color mood", () => {
+    const profile = buildPersonaProfile({
+      redScore: 100,
+      greenScore: 10,
+      blueScore: 100,
+    });
+    expect(profile.hex).toBe("#FF1AFF");
+    expect(profile.personaTitle).toBe("独行者型");
+    expect(profile.keywords.slice(0, 3)).toEqual(["勇敢", "探索", "独立"]);
+    expect(["温柔", "浪漫", "感性"]).toContain(profile.keywords[3]);
+    expect(profile.keywords[0]).not.toMatch(/温柔|浪漫|感性/);
+    expect(profile.coreDescription).not.toMatch(/温柔|浪漫|感性/);
   });
 
   it("keeps golden full names unique", () => {

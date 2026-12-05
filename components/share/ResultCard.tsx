@@ -1,4 +1,5 @@
-import { DIMENSION_EN, DIMENSION_FULL } from "@/lib/copy/dimensions";
+import { prominentInk } from "@/lib/color/theme";
+import { DIMENSION_LABELS } from "@/lib/copy/dimensions";
 import type { ChromaResult } from "@/lib/result/buildResult";
 
 type ResultCardProps = {
@@ -7,6 +8,7 @@ type ResultCardProps = {
 
 export function ResultCard({ result }: ResultCardProps) {
   const { color, scores, theme, persona } = result;
+  const nameInk = prominentInk(color, theme.background);
 
   return (
     <div
@@ -15,7 +17,7 @@ export function ResultCard({ result }: ResultCardProps) {
         width: "100%",
         aspectRatio: "3 / 4",
         boxSizing: "border-box",
-        padding: "7%",
+        padding: "8% 8% 7%",
         backgroundColor: theme.background,
         color: theme.text,
         fontFamily:
@@ -24,92 +26,52 @@ export function ResultCard({ result }: ResultCardProps) {
         flexDirection: "column",
       }}
     >
-      <p
-        style={{
-          margin: 0,
-          fontSize: 11,
-          letterSpacing: "0.22em",
-          textTransform: "uppercase",
-          color: theme.muted,
-        }}
-      >
-        人格色谱
-      </p>
-      <p
-        style={{
-          margin: "6px 0 0",
-          fontSize: 11,
-          letterSpacing: "0.22em",
-          textTransform: "uppercase",
-          color: theme.muted,
-        }}
-      >
-        Your Personal Color
-      </p>
+      <p style={{ margin: 0, fontSize: 13, color: theme.muted }}>人格色谱</p>
 
       <div
         style={{
-          marginTop: 16,
-          flex: "0 0 32%",
-          borderRadius: 24,
+          marginTop: 18,
+          flex: "0 0 46%",
+          borderRadius: 28,
           backgroundColor: color.hex,
+          boxShadow:
+            "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -16px 28px rgba(58,46,40,0.12)",
         }}
       />
 
-      <p style={{ margin: "16px 0 0", fontSize: 13, color: theme.muted }}>
-        你的颜色是
-      </p>
+      <p style={{ margin: "22px 0 0", fontSize: 14, color: theme.muted }}>我是</p>
       <p
         style={{
           margin: "8px 0 0",
-          fontSize: 42,
-          lineHeight: 1.1,
+          fontFamily: 'var(--font-serif), "Songti SC", "STSong", "SimSun", serif',
+          fontSize: 26,
+          lineHeight: 1.25,
           fontWeight: 600,
-          color: color.hex,
+          color: theme.text,
         }}
       >
-        {persona.exclusiveColorName}
+        {persona.personaTitle}
+        <span style={{ color: theme.muted }}> · </span>
+        <span style={{ fontSize: 36, color: nameInk }}>{persona.exclusiveColorName}</span>
       </p>
-      <p style={{ margin: "10px 0 0", fontSize: 14, color: theme.muted }}>
-        人格称号
-        <span style={{ marginLeft: 8, color: theme.text, fontWeight: 500 }}>
-          {persona.personaTitle}
-        </span>
-      </p>
-      <p
-        style={{
-          margin: "12px 0 0",
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-          fontSize: 18,
-          letterSpacing: "0.04em",
-          color: color.hex,
-        }}
-      >
-        {color.hex}
-      </p>
-
-      <div style={{ marginTop: 14, display: "flex", gap: 16, fontSize: 13 }}>
-        <span>
-          {DIMENSION_FULL.red} {DIMENSION_EN.red} {scores.redScore}
-        </span>
-        <span>
-          {DIMENSION_FULL.green} {DIMENSION_EN.green} {scores.greenScore}
-        </span>
-        <span>
-          {DIMENSION_FULL.blue} {DIMENSION_EN.blue} {scores.blueScore}
-        </span>
-      </div>
 
       <p
         style={{
           marginTop: "auto",
           marginBottom: 0,
-          fontSize: 13,
-          lineHeight: 1.55,
+          fontSize: 12,
+          letterSpacing: "0.04em",
           color: theme.muted,
         }}
       >
-        {persona.charm}
+        {color.hex}
+      </p>
+      <p style={{ margin: "6px 0 0", fontSize: 12, color: theme.muted }}>
+        {DIMENSION_LABELS.red} {scores.redScore}
+        <span style={{ margin: "0 8px" }}>·</span>
+        {DIMENSION_LABELS.green} {scores.greenScore}
+        <span style={{ margin: "0 8px" }}>·</span>
+        {DIMENSION_LABELS.blue} {scores.blueScore}
       </p>
     </div>
   );

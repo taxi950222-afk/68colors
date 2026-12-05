@@ -7,19 +7,19 @@ export type FamilyLexicon = {
 };
 
 /**
- * Six primary symbolism banks + transitional/neutral support.
- * Keywords follow the actual RGB-derived family, never the max dimension.
+ * Color-family symbolism only. These words describe the RGB hue's visual mood.
+ * They must not become the personality portrait; dimension scores own that.
  */
 export const FAMILY_LEXICON: Record<ColorFamily, FamilyLexicon> = {
   red: {
     colorName: "红色",
-    core: ["勇敢", "热情", "力量"],
+    core: ["热情", "勇敢", "力量"],
     extended: ["勇气", "热忱", "自信", "果断", "活力", "魄力"],
   },
   purple: {
     colorName: "紫色",
-    core: ["高贵", "优雅", "勇气"],
-    extended: ["尊贵", "神秘", "智慧", "独立", "远见", "洞察"],
+    core: ["高贵", "优雅", "神秘"],
+    extended: ["尊贵", "远见", "深邃", "华贵"],
   },
   green: {
     colorName: "绿色",

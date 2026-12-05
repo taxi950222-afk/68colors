@@ -7,7 +7,6 @@ import {
   relativeLuminanceFromRgb,
   scoresToPersonalColor,
 } from "@/lib/color/colorEngine";
-import { DIMENSION_EN, DIMENSION_FULL } from "@/lib/copy/dimensions";
 import {
   getQuizDraftServerSnapshot,
   getQuizDraftSnapshot,
@@ -69,8 +68,6 @@ export function ColorGenerating() {
             : scoresToPersonalColor(0, 0, result.scores.blueScore);
       return {
         key,
-        name: DIMENSION_FULL[key],
-        english: DIMENSION_EN[key],
         hex: personal.hex,
         labelColor:
           relativeLuminanceFromRgb(personal.rgb) > 0.45 ? "#111113" : "#f4f4f5",
@@ -110,29 +107,8 @@ export function ColorGenerating() {
           paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
         }}
       >
-        <div className="relative z-10 flex w-full justify-center gap-6 pt-4 sm:gap-8">
-          {sources.map((source) => (
-            <div key={source.key} className="flex flex-col items-center gap-1.5">
-              <div
-                className="h-10 w-10 rounded-full"
-                style={{ backgroundColor: source.hex }}
-                aria-hidden="true"
-              />
-              <p className="text-sm">
-                {source.name}
-                <span className="ml-1.5 text-[11px] tracking-wide text-muted">
-                  {source.english}
-                </span>
-              </p>
-              <p className="font-mono text-[11px] tracking-wide text-muted">
-                {source.hex}
-              </p>
-            </div>
-          ))}
-        </div>
-
         <div
-          className="relative min-h-[520px] w-full flex-1 overflow-visible"
+          className="relative min-h-0 w-full flex-1 overflow-visible"
           style={{ isolation: "isolate" }}
           aria-hidden="true"
         >
@@ -246,7 +222,7 @@ function Orb({
     >
       <motion.div
         className="absolute inset-0 rounded-full"
-        style={{ background: bloom, mixBlendMode: "plus-lighter" }}
+        style={{ background: bloom, mixBlendMode: "multiply" }}
         initial={{ opacity: 0.55, filter: "blur(12px)" }}
         animate={
           reduced
@@ -263,7 +239,7 @@ function Orb({
         className="absolute rounded-full"
         style={{
           background: core,
-          mixBlendMode: "plus-lighter",
+          mixBlendMode: "multiply",
           inset: CORE_INSET,
         }}
         initial={{ opacity: 1, filter: "blur(0.6px)" }}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { scoresToPersonalColor } from "@/lib/color/colorEngine";
 import { buildPersonaProfile } from "@/lib/persona/buildPersonaProfile";
+import { copyAnchor } from "@/lib/persona/narrative/bands";
+import { STORED_CLOSINGS, STORED_CORES, storedClosing, storedCore } from "@/lib/persona/narrative/storedCores";
 import { SCORE_LEVELS } from "@/lib/persona/materials/dimensionLevels";
 
 describe("dynamic coverage of all 1331 score triples", () => {
@@ -24,9 +26,8 @@ describe("dynamic coverage of all 1331 score triples", () => {
           expect(a.exclusiveColorName.length).toBeGreaterThan(1);
           expect(a.fullName).toBe(`${a.personaTitle}${a.exclusiveColorName}`);
           expect(a.keywords.length).toBeGreaterThanOrEqual(3);
-          expect(a.coreDescription.length).toBeGreaterThan(20);
           expect(a.charm.length).toBeGreaterThan(4);
-          expect(a.closing.length).toBeGreaterThan(4);
+          expect(a.closing).toBe(storedClosing(scores));
 
           if (red === 100 && green === 100 && blue === 100) {
             expect(a.personaTitle).toBe("开拓者型");
@@ -45,6 +46,9 @@ describe("dynamic coverage of all 1331 score triples", () => {
 
           ids.add(a.id);
           hexes.add(a.hex);
+          const bandKey = `${copyAnchor(red)}-${copyAnchor(green)}-${copyAnchor(blue)}`;
+          expect(STORED_CORES).toHaveProperty(bandKey);
+          expect(a.coreDescription).toBe(storedCore(scores));
           count += 1;
         }
       }
@@ -53,5 +57,7 @@ describe("dynamic coverage of all 1331 score triples", () => {
     expect(count).toBe(1331);
     expect(ids.size).toBe(1331);
     expect(hexes.size).toBe(1331);
+    expect(Object.keys(STORED_CORES)).toHaveLength(125);
+    expect(Object.keys(STORED_CLOSINGS)).toHaveLength(125);
   });
 });

@@ -15,9 +15,11 @@ export function QuestionBlock({
   onChange,
 }: QuestionBlockProps) {
   return (
-    <section className="w-full text-center">
-      <p className="font-mono text-[11px] tracking-wide text-muted">{indexLabel}</p>
-      <p className="mt-3 text-[1.05rem] leading-7">{question.question}</p>
+    <section className="w-full text-left">
+      <p className="text-[1.05rem] leading-8">
+        <span className="mr-2 text-sm text-muted">{indexLabel}</span>
+        {question.question}
+      </p>
       <ChoiceGroup
         name={question.id}
         value={value}

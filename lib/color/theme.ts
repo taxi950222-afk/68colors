@@ -12,24 +12,41 @@ export type ResultTheme = {
 export function themeFromPersonalColor(color: PersonalColor): ResultTheme {
   const hue = color.oklch.h;
   const chroma = color.oklch.c;
-  const background = oklchToHex(0.1, Math.min(0.04, chroma * 0.22), hue);
-  let surface = oklchToHex(0.16, Math.min(0.05, chroma * 0.28), hue);
-  let text = oklchToHex(0.94, 0.012, hue);
-  let muted = oklchToHex(0.7, 0.02, hue);
-  const border = oklchToHex(0.28, 0.025, hue);
+  const paperChroma = Math.min(0.028, Math.max(0.012, chroma * 0.14));
+  const background = oklchToHex(0.96, paperChroma, hue);
+  let surface = oklchToHex(0.985, Math.min(0.02, paperChroma), hue);
+  let text = oklchToHex(0.32, 0.028, hue);
+  let muted = oklchToHex(0.5, 0.02, hue);
+  const border = oklchToHex(0.88, 0.018, hue);
   const accent = color.hex;
 
   if (contrastRatio(text, background) < 7) {
-    text = "#F4F4F5";
+    text = "#3A2E28";
   }
   if (contrastRatio(muted, background) < 4.5) {
-    muted = "#A1A1AA";
+    muted = "#6B5E56";
   }
   if (contrastRatio(text, surface) < 4.5) {
-    surface = oklchToHex(0.14, Math.min(0.04, chroma * 0.2), hue);
+    surface = "#FFFBF7";
   }
 
   return { background, surface, text, muted, border, accent };
+}
+
+/** Color-name ink. Keeps the personal hue, and darkens only when the hex would vanish on paper. */
+export function prominentInk(color: PersonalColor, background: string): string {
+  if (contrastRatio(color.hex, background) >= 3) {
+    return color.hex;
+  }
+  const darkened = oklchToHex(
+    Math.min(0.42, color.oklch.l * 0.72),
+    Math.max(0.06, color.oklch.c),
+    color.oklch.h,
+  );
+  if (contrastRatio(darkened, background) >= 3) {
+    return darkened;
+  }
+  return "#3A2E28";
 }
 
 export function contrastRatio(hexA: string, hexB: string): number {

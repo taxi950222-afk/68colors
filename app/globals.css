@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070708;
-  --foreground: #f4f4f5;
-  --muted: #a1a1aa;
-  --border: #27272a;
+  --background: #f7f3ee;
+  --foreground: #3a2e28;
+  --muted: #8a7b72;
+  --border: #e6dbd2;
+  --accent: #c46a5a;
+  --accent-soft: #f8ebe6;
 }
 
 @theme inline {
@@ -12,9 +14,12 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --font-sans: var(--font-geist-sans), "PingFang SC", "Hiragino Sans GB",
     "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-serif), "Songti SC", "STSong", "SimSun", serif;
 }
 
 html {
@@ -30,8 +35,9 @@ body {
 }
 
 .chroma-orb {
-  filter: blur(64px);
-  opacity: 0.28;
+  filter: blur(72px);
+  opacity: 0.55;
+  mix-blend-mode: multiply;
 }
 
 .chroma-orb-red {
@@ -64,10 +70,10 @@ body {
   0%,
   100% {
     transform: scale(1);
-    opacity: 0.22;
+    opacity: 0.42;
   }
   50% {
     transform: scale(1.08);
-    opacity: 0.32;
+    opacity: 0.62;
   }
 }

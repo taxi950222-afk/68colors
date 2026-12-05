@@ -15,7 +15,7 @@ export async function captureCardPng(node: HTMLElement): Promise<Blob> {
     pixelRatio: 3,
     cacheBust: true,
     skipFonts: true,
-    backgroundColor: node.style.backgroundColor || "#070708",
+    backgroundColor: node.style.backgroundColor || "#F7F3EE",
   });
   if (!blob) {
     throw new Error("无法生成图片。");

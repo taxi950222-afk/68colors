@@ -13,12 +13,10 @@ export function HomePage() {
           paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
         }}
       >
-        <p className="pt-10 text-[11px] font-medium uppercase tracking-[0.28em] text-muted">
-          Personality Chromatograph
-        </p>
+        <p className="pt-10 text-sm text-muted">十五个问题，一种颜色</p>
 
         <div className="mt-auto flex flex-col items-start pb-6 pt-16">
-          <h1 className="text-[2.5rem] font-semibold leading-[1.15] tracking-tight sm:text-5xl">
+          <h1 className="font-display text-[2.75rem] font-semibold leading-[1.15] tracking-tight sm:text-5xl">
             人格色谱
           </h1>
           <p className="mt-5 max-w-[22rem] text-[1.05rem] leading-7 text-muted">

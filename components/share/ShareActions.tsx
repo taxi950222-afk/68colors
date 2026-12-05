@@ -75,7 +75,7 @@ export function ShareActions({ result }: ShareActionsProps) {
   };
 
   return (
-    <div className="mt-10">
+    <div className="mt-3">
       <div
         ref={cardRef}
         aria-hidden="true"
@@ -85,7 +85,7 @@ export function ShareActions({ result }: ShareActionsProps) {
         <ResultCard result={result} />
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex gap-2">
         <button
           type="button"
           onClick={onSave}
