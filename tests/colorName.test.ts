@@ -1,0 +1,200 @@
+import { describe, expect, it } from "vitest";
+import { nameFromOklch } from "@/lib/color/colorName";
+import {
+  COLOR_NAME_PROTOS,
+  EXCLUSIVE_COLOR_NAMES,
+} from "@/lib/persona/materials/exclusiveColorNames";
+import { buildResultFromScores } from "@/lib/result/buildResult";
+
+const INDIGO_NAMES = ["靛蓝", "深紫"];
+const GREEN_TEAL_NAMES = ["青绿", "青瓷", "青苔", "森林", "苔原", "雾绿", "青柠", "暮林", "苍青"];
+const NEUTRAL_NAMES = EXCLUSIVE_COLOR_NAMES.neutral;
+const VIVID_ORANGE = new Set(["金盏橙", "橘焰橙", "柿火橙", "丹橘橙"]);
+
+describe("color names follow appearance", () => {
+  it("does not call a teal green 靛蓝", () => {
+    // #4A8C76 — sRGB green-teal, OKLCH hue ~170°
+    const name = nameFromOklch(0.5896, 0.0764, 169.83);
+    expect(INDIGO_NAMES).not.toContain(name);
+    expect(GREEN_TEAL_NAMES).toContain(name);
+  });
+
+  it("keeps green-dominant scores in a green-family exclusive color name", () => {
+    const result = buildResultFromScores({
+      redScore: 20,
+      greenScore: 100,
+      blueScore: 30,
+    });
+    expect(result.color.rgb.g).toBeGreaterThan(result.color.rgb.r);
+    expect(result.color.rgb.g).toBeGreaterThan(result.color.rgb.b);
+    expect(result.persona.colorIdentity.family).toBe("green");
+    expect(result.persona.fullName).toBe(
+      `${result.persona.personaTitle}${result.persona.exclusiveColorName}`,
+    );
+    expect(result.name).toBe(result.persona.fullName);
+    expect(INDIGO_NAMES).not.toContain(result.persona.exclusiveColorName);
+  });
+
+  it("does not name muted or pale green-dominant RGB as 银灰", () => {
+    // #7A9E80 — soft green, HSL sat ≈0.16; previously collapsed to neutral/银灰
+    const soft = buildResultFromScores({
+      redScore: 48,
+      greenScore: 62,
+      blueScore: 50,
+    });
+    expect(soft.persona.colorIdentity.family).toBe("green");
+    expect(NEUTRAL_NAMES).not.toContain(soft.persona.exclusiveColorName);
+    expect(EXCLUSIVE_COLOR_NAMES.green).toContain(soft.persona.exclusiveColorName);
+
+    // #4D664D — deeper muted green
+    const deep = buildResultFromScores({
+      redScore: 30,
+      greenScore: 40,
+      blueScore: 30,
+    });
+    expect(deep.persona.colorIdentity.family).toBe("green");
+    expect(NEUTRAL_NAMES).not.toContain(deep.persona.exclusiveColorName);
+    expect(EXCLUSIVE_COLOR_NAMES.green).toContain(deep.persona.exclusiveColorName);
+
+    // #E6FFE6 — pale mint; lightness > 0.94 must not force 素笺
+    const pale = buildResultFromScores({
+      redScore: 90,
+      greenScore: 100,
+      blueScore: 90,
+    });
+    expect(pale.persona.colorIdentity.family).toBe("green");
+    expect(NEUTRAL_NAMES).not.toContain(pale.persona.exclusiveColorName);
+    expect(EXCLUSIVE_COLOR_NAMES.green).toContain(pale.persona.exclusiveColorName);
+  });
+
+  it("still names true greys as neutral", () => {
+    const result = buildResultFromScores({
+      redScore: 50,
+      greenScore: 50,
+      blueScore: 50,
+    });
+    expect(result.persona.colorIdentity.family).toBe("neutral");
+    expect(result.persona.exclusiveColorName).toBe("银灰");
+  });
+
+  it("names chartreuse / olive as yellow, not green", () => {
+    // #668000 — hue ~72°, previously green 翠微绿
+    const result = buildResultFromScores({
+      redScore: 40,
+      greenScore: 50,
+      blueScore: 0,
+    });
+    expect(result.persona.colorIdentity.family).toBe("yellow");
+    expect(EXCLUSIVE_COLOR_NAMES.yellow).toContain(result.persona.exclusiveColorName);
+  });
+
+  it("reaches deep/bright neutral names instead of only mid greys", () => {
+    const deep = buildResultFromScores({
+      redScore: 10,
+      greenScore: 10,
+      blueScore: 10,
+    });
+    expect(deep.persona.colorIdentity.family).toBe("neutral");
+    expect(["墨夜", "玄青"]).toContain(deep.persona.exclusiveColorName);
+
+    const bright = buildResultFromScores({
+      redScore: 70,
+      greenScore: 70,
+      blueScore: 70,
+    });
+    expect(bright.persona.colorIdentity.family).toBe("neutral");
+    expect(["素笺", "月白", "霜色"]).toContain(bright.persona.exclusiveColorName);
+  });
+
+  it("keeps exclusive name suffix aligned with family across the score grid", () => {
+    const markers: Record<string, RegExp> = {
+      red: /红$/,
+      orange: /橙$/,
+      yellow: /黄$/,
+      green: /绿$/,
+      teal: /青$/,
+      blue: /蓝$/,
+      purple: /紫|紫陌/,
+      pink: /粉$/,
+    };
+    for (let r = 0; r <= 100; r += 20) {
+      for (let g = 0; g <= 100; g += 20) {
+        for (let b = 0; b <= 100; b += 20) {
+          const result = buildResultFromScores({
+            redScore: r,
+            greenScore: g,
+            blueScore: b,
+          });
+          const family = result.persona.colorIdentity.family;
+          const name = result.persona.exclusiveColorName;
+          expect(EXCLUSIVE_COLOR_NAMES[family]).toContain(name);
+          if (family === "neutral") {
+            expect(NEUTRAL_NAMES).toContain(name);
+          } else {
+            expect(markers[family]!.test(name)).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("does not name amber OKLCH hues 青柠", () => {
+    expect(nameFromOklch(0.7, 0.14, 60)).not.toContain("青柠");
+    expect(["琥珀", "金砂", "雾杏", "暮铜"]).toContain(nameFromOklch(0.7, 0.14, 60));
+  });
+
+  it("reserves 靛蓝 for blue-indigo hues", () => {
+    const name = nameFromOklch(0.5, 0.1, 255);
+    expect(["靛蓝", "深紫", "深海", "暮色", "雾青"]).toContain(name);
+  });
+
+  it("names muted taupe-orange 沙褐橙, not 金盏橙", () => {
+    // #998066 — dusty sand/taupe orange, not a glowing warm-orange read
+    const muted = buildResultFromScores({
+      redScore: 60,
+      greenScore: 50,
+      blueScore: 40,
+    });
+    expect(muted.color.hex).toBe("#998066");
+    expect(muted.persona.colorIdentity.family).toBe("orange");
+    expect(muted.persona.exclusiveColorName).toBe("沙褐橙");
+    expect(VIVID_ORANGE.has(muted.persona.exclusiveColorName)).toBe(false);
+  });
+
+  it("names vivid orange with a vivid orange prototype", () => {
+    const vivid = buildResultFromScores({
+      redScore: 100,
+      greenScore: 55,
+      blueScore: 0,
+    });
+    expect(vivid.persona.colorIdentity.family).toBe("orange");
+    expect(vivid.persona.colorIdentity.saturation).toBeGreaterThan(0.8);
+    const proto = COLOR_NAME_PROTOS.orange.find(
+      (item) => item.name === vivid.persona.exclusiveColorName,
+    );
+    expect(proto?.chroma).toBe("vivid");
+  });
+
+  it("never assigns vivid prototypes to low-saturation chromatic colors", () => {
+    for (let r = 0; r <= 100; r += 10) {
+      for (let g = 0; g <= 100; g += 10) {
+        for (let b = 0; b <= 100; b += 10) {
+          const result = buildResultFromScores({
+            redScore: r,
+            greenScore: g,
+            blueScore: b,
+          });
+          const identity = result.persona.colorIdentity;
+          if (identity.family === "neutral" || identity.saturation >= 0.18) {
+            continue;
+          }
+          const proto = COLOR_NAME_PROTOS[identity.family].find(
+            (item) => item.name === result.persona.exclusiveColorName,
+          );
+          expect(proto, `${r}-${g}-${b} ${result.color.hex}`).toBeTruthy();
+          expect(proto!.chroma).not.toBe("vivid");
+        }
+      }
+    }
+  });
+});
