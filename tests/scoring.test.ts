@@ -68,7 +68,7 @@ describe("question bank shape", () => {
     }
     expect(QUESTIONS[0]?.question).toContain("改进空间");
     expect(QUESTIONS[3]?.direction).toBe("reverse");
-    expect(QUESTIONS[3]?.options[0]?.text).toContain("暂时维持原样");
+    expect(QUESTIONS[3]?.options[0]?.text).toContain("顺其自然");
     expect(QUESTIONS.every((question) => !question.question.includes("待提供"))).toBe(true);
   });
 });

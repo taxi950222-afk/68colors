@@ -53,8 +53,10 @@ export async function captureCardPng(
   const caption = ownerName?.trim() ? colorCardCaption(ownerName) : "";
   const kicker = node.querySelector<HTMLElement>("[data-card-kicker]");
   const previousKicker = kicker?.textContent ?? "";
+  const kickerWasHidden = kicker?.classList.contains("hidden") ?? false;
   if (kicker && caption) {
     kicker.textContent = caption;
+    kicker.classList.remove("hidden");
   }
   try {
     const paper = opaqueColor(
@@ -72,6 +74,9 @@ export async function captureCardPng(
   } finally {
     if (kicker && caption) {
       kicker.textContent = previousKicker;
+      if (kickerWasHidden) {
+        kicker.classList.add("hidden");
+      }
     }
   }
 }

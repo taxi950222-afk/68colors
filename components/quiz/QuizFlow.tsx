@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { QuestionBlock } from "@/components/quiz/QuestionBlock";
 import { QuizProgress } from "@/components/quiz/QuizProgress";
 import {
@@ -15,7 +15,6 @@ import {
   formatProgressLabel,
   getPageQuestions,
   PAGE_COUNT,
-  QUESTIONS_PER_PAGE,
 } from "@/lib/quiz/questions";
 import { BRAND_MARK } from "@/lib/copy/brand";
 import { routes } from "@/lib/routes";
@@ -24,6 +23,7 @@ import type { Choice, QuizDraft } from "@/types/quiz";
 export function QuizFlow() {
   const router = useRouter();
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const advanceTimer = useRef<number | null>(null);
   const draft = useSyncExternalStore(
     subscribeQuizDraft,
     getQuizDraftSnapshot,
@@ -44,15 +44,38 @@ export function QuizFlow() {
     writeQuizDraft(next);
   };
 
+  const clearAdvance = () => {
+    if (advanceTimer.current !== null) {
+      window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+  };
+
+  useEffect(() => clearAdvance, []);
+
   const select = (questionId: string, choice: Choice) => {
-    persist({
+    const nextDraft: QuizDraft = {
       ...draft,
       answers: { ...draft.answers, [questionId]: choice },
-    });
+    };
+    persist(nextDraft);
+    clearAdvance();
+    const pageIndex = draft.pageIndex;
+    advanceTimer.current = window.setTimeout(() => {
+      advanceTimer.current = null;
+      if (pageIndex >= PAGE_COUNT - 1) {
+        router.push(routes.quizGenerating);
+        return;
+      }
+      persist({ ...nextDraft, pageIndex: pageIndex + 1 });
+      scrollerRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    }, 200);
   };
 
   const goPrev = () => {
+    clearAdvance();
     if (draft.pageIndex === 0) {
+      router.push(routes.home);
       return;
     }
     persist({ ...draft, pageIndex: draft.pageIndex - 1 });
@@ -63,6 +86,7 @@ export function QuizFlow() {
     if (!pageReady) {
       return;
     }
+    clearAdvance();
     if (draft.pageIndex >= PAGE_COUNT - 1) {
       router.push(routes.quizGenerating);
       return;
@@ -87,19 +111,15 @@ export function QuizFlow() {
       </div>
 
       <div className="flex min-h-0 flex-1 overflow-y-auto" ref={scrollerRef}>
-        <div className="m-auto w-full max-w-[430px] px-5 py-8 sm:max-w-xl">
-          {questions.map((question, offset) => {
-            const number = draft.pageIndex * QUESTIONS_PER_PAGE + offset + 1;
-            return (
-              <QuestionBlock
-                key={question.id}
-                indexLabel={`${String(number).padStart(2, "0")}`}
-                question={question}
-                value={draft.answers[question.id]}
-                onChange={(choice) => select(question.id, choice)}
-              />
-            );
-          })}
+        <div className="mx-auto w-full max-w-[430px] self-start px-5 pt-4 pb-8 sm:max-w-xl">
+          {questions.map((question) => (
+            <QuestionBlock
+              key={question.id}
+              question={question}
+              value={draft.answers[question.id]}
+              onChange={(choice) => select(question.id, choice)}
+            />
+          ))}
         </div>
       </div>
 
@@ -113,10 +133,9 @@ export function QuizFlow() {
           <button
             type="button"
             onClick={goPrev}
-            disabled={draft.pageIndex === 0}
-            className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-full border border-border px-4 text-[15px] font-medium disabled:opacity-35"
+            className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-full border border-border px-4 text-[15px] font-medium"
           >
-            上一题
+            {draft.pageIndex === 0 ? "首页" : "上一题"}
           </button>
           <button
             type="button"

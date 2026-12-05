@@ -13,6 +13,7 @@ import {
   subscribeQuizDraft,
 } from "@/lib/quiz/draft";
 import { buildResultFromAnswers } from "@/lib/result/buildResult";
+import { BRAND_MARK } from "@/lib/copy/brand";
 import { routes } from "@/lib/routes";
 
 const DISC = 224;
@@ -102,7 +103,7 @@ export function ColorGenerating() {
   }, [isClient, result, router, totalMs]);
 
   return (
-    <div className="flex min-h-dvh w-full max-w-[100vw] flex-col overflow-x-clip bg-background text-foreground">
+    <div className="relative flex min-h-dvh w-full max-w-[100vw] flex-col overflow-x-clip bg-background text-foreground">
       <main
         className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-1 flex-col items-center px-5 sm:max-w-xl"
         style={{
@@ -167,7 +168,7 @@ export function ColorGenerating() {
           正根据三色分数合成专属颜色……
         </p>
         <div
-          className="mt-3 mb-8 h-1 w-44 overflow-hidden rounded-full bg-border"
+          className="mt-3 mb-6 h-1 w-44 overflow-hidden rounded-full bg-border"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -180,6 +181,9 @@ export function ColorGenerating() {
             transition={{ duration, ease: "linear" }}
           />
         </div>
+        <p className="w-full text-right font-display text-[13px] font-normal italic leading-none tracking-[0.18em] text-muted">
+          {BRAND_MARK}
+        </p>
       </main>
     </div>
   );

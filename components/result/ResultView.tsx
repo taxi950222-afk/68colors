@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { ScoreBars } from "@/components/result/ScoreBars";
 import { ShareActions } from "@/components/share/ShareActions";
 import { prominentInk } from "@/lib/color/theme";
+import { BRAND_MARK } from "@/lib/copy/brand";
 import {
   clearQuizDraft,
   getQuizDraftServerSnapshot,
@@ -48,6 +49,13 @@ export function ResultView() {
 
   const { color, scores, theme, copy, persona } = view;
   const nameInk = prominentInk(color, theme.background);
+  const detailLine = persona.detailDescription
+    ? `——${
+        persona.detailDescription.endsWith("。")
+          ? persona.detailDescription
+          : `${persona.detailDescription}。`
+      }`
+    : "";
 
   return (
     <div
@@ -66,17 +74,7 @@ export function ResultView() {
           data-result-capture=""
           style={{ backgroundColor: theme.background }}
         >
-        <div className="flex items-baseline justify-between gap-3">
-          <p data-card-kicker="" className="text-xs" style={{ color: theme.muted }}>
-            十五个问题，一种颜色
-          </p>
-          <p
-            className="shrink-0 font-mono text-[11px] leading-4 tracking-wide"
-            style={{ color: theme.muted }}
-          >
-            色号 {color.hex}
-          </p>
-        </div>
+        <p data-card-kicker="" className="hidden text-xs" style={{ color: theme.muted }} />
 
         <div
           className="mt-2 h-24 w-full rounded-[22px]"
@@ -88,23 +86,21 @@ export function ResultView() {
           aria-hidden="true"
         />
 
-        <p className="mt-3 text-xs" style={{ color: theme.muted }}>
-          你的颜色是
+        <p className="mt-3 font-display text-[15px] leading-6 tracking-wide" style={{ color: theme.text }}>
+          你的颜色
         </p>
-        <h1
-          className="font-display mt-0.5 text-3xl font-semibold leading-none tracking-tight"
-          style={{ color: nameInk }}
-        >
-          {persona.exclusiveColorName}
-        </h1>
-        {persona.detailDescription ? (
-          <p className="mt-1.5 text-right text-[13px] italic leading-5" style={{ color: theme.muted }}>
-            ——{persona.detailDescription}
+        <p className="mt-0.5 font-mono text-[22px] font-medium leading-7 tracking-[0.04em]" style={{ color: color.hex }}>
+          {color.hex}
+        </p>
+        <p className="mt-2 text-[15px] leading-6">接近颜色</p>
+        <p className="mt-0.5 font-display text-[29px] font-semibold leading-none tracking-tight" style={{ color: nameInk }}>{persona.exclusiveColorName}</p>
+        {detailLine ? (
+          <p className="mt-1.5 text-right text-[15px] italic leading-6" style={{ color: theme.muted }}>
+            {detailLine}
           </p>
         ) : null}
-
-        <p className="mt-1.5 font-mono text-[11px] leading-4" style={{ color: theme.muted }}>
-          RGB {color.rgb.r}, {color.rgb.g}, {color.rgb.b}
+        <p className="mt-1.5 text-left font-mono text-[15px] leading-6 tracking-wide" style={{ color: theme.muted }}>
+          {`RGB ${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}`}
         </p>
 
         <section
@@ -139,14 +135,14 @@ export function ResultView() {
         </ul>
 
         <section className="mt-3 text-[13px] leading-5">
-          <h2 className="text-xs font-medium">个性寄语</h2>
+          <h2 className="text-[15px] font-medium leading-6">个性寄语</h2>
           <p className="mt-1 font-medium" style={{ color: nameInk }}>
             {persona.closing}
           </p>
         </section>
 
         <section className="mt-3 text-[13px] leading-5">
-          <h2 className="text-xs font-medium">核心特征</h2>
+          <h2 className="text-[15px] font-medium leading-6">核心特征</h2>
           <p className="mt-1 min-h-16">{persona.coreDescription}</p>
         </section>
         </div>
@@ -167,6 +163,12 @@ export function ResultView() {
 
         <p className="mt-3 text-[11px] leading-4" style={{ color: theme.muted }}>
           {copy.disclaimer}
+        </p>
+        <p
+          className="mt-4 text-right font-display text-[13px] font-normal italic leading-none tracking-[0.18em]"
+          style={{ color: theme.muted }}
+        >
+          {BRAND_MARK}
         </p>
       </main>
     </div>

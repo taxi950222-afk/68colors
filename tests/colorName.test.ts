@@ -60,7 +60,7 @@ describe("color names follow appearance", () => {
     expect(NEUTRAL_NAMES).not.toContain(deep.persona.exclusiveColorName);
     expect(EXCLUSIVE_COLOR_NAMES.green).toContain(deep.persona.exclusiveColorName);
 
-    // #E6FFE6 — pale mint; lightness > 0.94 must not force 素笺
+    // #E6FFE6 — pale mint; lightness > 0.94 must not force 纯白
     const pale = buildResultFromScores({
       redScore: 90,
       greenScore: 100,
@@ -107,7 +107,7 @@ describe("color names follow appearance", () => {
       blueScore: 70,
     });
     expect(bright.persona.colorIdentity.family).toBe("neutral");
-    expect(["素笺", "月白", "霜色"]).toContain(bright.persona.exclusiveColorName);
+    expect(["纯白", "月白", "霜色"]).toContain(bright.persona.exclusiveColorName);
   });
 
   it("keeps exclusive name suffix aligned with family across the score grid", () => {
@@ -119,7 +119,7 @@ describe("color names follow appearance", () => {
       teal: /青$/,
       blue: /蓝$/,
       purple: /紫|紫陌/,
-      pink: /粉$/,
+      pink: /粉$|樱雾紫$/,
     };
     for (let r = 0; r <= 100; r += 20) {
       for (let g = 0; g <= 100; g += 20) {

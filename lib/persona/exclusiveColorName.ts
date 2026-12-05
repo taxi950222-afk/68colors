@@ -26,7 +26,7 @@ export function nameExclusiveColor(identity: ColorIdentity): string {
       return "墨夜";
     }
     if (identity.lightness > 0.92) {
-      return "素笺";
+      return "纯白";
     }
   }
 

@@ -94,6 +94,6 @@ describe("dynamic coverage of all 1331 score triples", () => {
       expect(text.trim().length, key).toBeGreaterThan(10);
     }
     expect(STORED_CLOSINGS["10-10-10"]).toContain("群山之巅");
-    expect(STORED_CLOSINGS["100-100-100"]).toContain("不倒的山岳");
+    expect(STORED_CLOSINGS["100-100-100"]).toBe("无敌之人，无限潜力！");
   });
 });

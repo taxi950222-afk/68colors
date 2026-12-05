@@ -103,7 +103,7 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
   ],
   neutral: [
     { name: "墨夜", s: 0, l: 0.04, chroma: "muted", depth: "deep" },
-    { name: "素笺", s: 0, l: 0.97, chroma: "muted", depth: "bright" },
+    { name: "纯白", s: 0, l: 0.97, chroma: "muted", depth: "bright" },
     { name: "银灰", s: 0, l: 0.52, chroma: "muted", depth: "mid" },
     { name: "雾灰", s: 0, l: 0.42, chroma: "muted", depth: "mid" },
     { name: "月白", s: 0, l: 0.88, chroma: "muted", depth: "bright" },
