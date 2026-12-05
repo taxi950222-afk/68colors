@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { nameFromOklch } from "@/lib/color/colorName";
 import {
+  COLOR_DESCRIPTIONS,
+  missingColorDescriptions,
+} from "@/lib/persona/materials/colorDescriptions";
+import {
   COLOR_NAME_PROTOS,
   EXCLUSIVE_COLOR_NAMES,
 } from "@/lib/persona/materials/exclusiveColorNames";
@@ -196,5 +200,19 @@ describe("color names follow appearance", () => {
         }
       }
     }
+  });
+
+  it("gives every exclusive color name a poetic description", () => {
+    expect(missingColorDescriptions()).toEqual([]);
+    expect(Object.keys(COLOR_DESCRIPTIONS)).toHaveLength(68);
+    const named = buildResultFromScores({
+      redScore: 100,
+      greenScore: 10,
+      blueScore: 100,
+    });
+    expect(named.persona.detailDescription).toBe(
+      COLOR_DESCRIPTIONS[named.persona.exclusiveColorName],
+    );
+    expect(named.persona.detailDescription.length).toBeGreaterThan(0);
   });
 });

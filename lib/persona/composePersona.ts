@@ -1,4 +1,5 @@
 import { nameExclusiveColor } from "@/lib/persona/exclusiveColorName";
+import { colorDescription } from "@/lib/persona/materials/colorDescriptions";
 import { storedClosing, storedCore } from "@/lib/persona/narrative/storedCores";
 import {
   formatFullName,
@@ -11,6 +12,7 @@ import type { Band, NormalizedScores } from "@/lib/scoring/scoring";
 
 /**
  * Titles/keywords are scored live. Core + closing come from the 125 stored tables.
+ * Color poetic lines are keyed by exclusiveColorName.
  */
 export function composePersonaProfile(
   scores: NormalizedScores,
@@ -44,7 +46,7 @@ export function composePersonaProfile(
     title: fullName,
     keywords,
     coreDescription,
-    detailDescription: "",
+    detailDescription: colorDescription(exclusiveColorName),
     charm,
     closing,
     curated: Boolean(options?.showcase),

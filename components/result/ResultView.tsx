@@ -17,6 +17,7 @@ import { routes } from "@/lib/routes";
 export function ResultView() {
   const router = useRouter();
   const leaving = useRef(false);
+  const captureRef = useRef<HTMLDivElement>(null);
   const isClient = useSyncExternalStore(subscribeAlways, () => true, () => false);
   const draft = useSyncExternalStore(
     subscribeQuizDraft,
@@ -73,6 +74,11 @@ export function ResultView() {
         </div>
 
         <div
+          ref={captureRef}
+          data-result-capture=""
+          style={{ backgroundColor: theme.background }}
+        >
+        <div
           className="mt-2 h-24 w-full rounded-[22px]"
           style={{
             backgroundColor: color.hex,
@@ -91,14 +97,33 @@ export function ResultView() {
         >
           {persona.exclusiveColorName}
         </h1>
+        {persona.detailDescription ? (
+          <p className="mt-1.5 text-right text-[13px] italic leading-5" style={{ color: theme.muted }}>
+            ——{persona.detailDescription}
+          </p>
+        ) : null}
 
-        <p className="mt-3 text-xs" style={{ color: theme.muted }}>
-          个性寄语
+        <p className="mt-1.5 font-mono text-[11px] leading-4" style={{ color: theme.muted }}>
+          RGB {color.rgb.r}, {color.rgb.g}, {color.rgb.b}
         </p>
-        <p className="mt-0.5 text-[13px] font-medium leading-5" style={{ color: nameInk }}>
-          {persona.closing}
-        </p>
-        <ul className="mt-2 flex flex-wrap gap-1.5">
+
+        <section
+          className="mt-3 rounded-2xl px-3 py-2.5"
+          style={{ backgroundColor: theme.surface, border: `1px solid ${theme.border}` }}
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-xs font-medium">你的色谱</h2>
+            <p className="text-[13px] font-medium leading-5">
+              <span style={{ color: "oklch(0.48 0.1 28)" }}>{persona.personaTitle}</span>
+              类型
+            </p>
+          </div>
+          <div className="mt-2">
+            <ScoreBars scores={scores} />
+          </div>
+        </section>
+
+        <ul className="mt-3 flex flex-wrap gap-1.5">
           {persona.keywords.map((word) => (
             <li
               key={word}
@@ -112,28 +137,20 @@ export function ResultView() {
             </li>
           ))}
         </ul>
-        <p className="mt-1.5 font-mono text-[11px] leading-4" style={{ color: theme.muted }}>
-          RGB {color.rgb.r}, {color.rgb.g}, {color.rgb.b}
-        </p>
 
-        <section
-          className="mt-3 rounded-2xl px-3 py-2.5"
-          style={{ backgroundColor: theme.surface, border: `1px solid ${theme.border}` }}
-        >
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-xs font-medium">你的色谱</h2>
-            <p className="text-[13px] font-medium leading-5">{persona.personaTitle}类型</p>
-          </div>
-          <div className="mt-2">
-            <ScoreBars scores={scores} />
-          </div>
+        <section className="mt-3 text-[13px] leading-5">
+          <h2 className="text-xs font-medium">个性寄语</h2>
+          <p className="mt-1 font-medium" style={{ color: nameInk }}>
+            {persona.closing}
+          </p>
         </section>
 
         <section className="mt-3 text-[13px] leading-5">
           <h2 className="text-xs font-medium">核心特征</h2>
           <p className="mt-1 min-h-16">{persona.coreDescription}</p>
         </section>
-        <ShareActions result={view} />
+        </div>
+        <ShareActions result={view} captureRef={captureRef} />
 
         <button
           type="button"

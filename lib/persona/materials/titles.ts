@@ -9,7 +9,7 @@ export const TITLE_PREFIXES = [
   "开拓者",
   "探索者",
   "思辨者",
-  "共鸣者",
+  "联结者",
   "创造者",
   "守望者",
   "引领者",
@@ -80,7 +80,7 @@ export function selectTitlePrefix(scores: NormalizedScores): string {
     return "引领者";
   }
   if (g >= 90 && g - r >= 40 && g - b >= 40) {
-    return "共鸣者";
+    return "联结者";
   }
   if (b >= 90 && b - r >= 40 && b - g >= 40) {
     return "探索者";
@@ -90,7 +90,7 @@ export function selectTitlePrefix(scores: NormalizedScores): string {
     return "引领者";
   }
   if (bands.relatedness === "high" && bands.agency === "mid" && bands.inquiry === "mid") {
-    return "共鸣者";
+    return "联结者";
   }
   if (bands.inquiry === "high" && bands.agency === "mid" && bands.relatedness === "mid") {
     return "探索者";
@@ -105,7 +105,7 @@ export function selectTitlePrefix(scores: NormalizedScores): string {
     return "破局者";
   }
   if (bands.relatedness === "high") {
-    return "共鸣者";
+    return "联结者";
   }
   if (bands.inquiry === "high") {
     return "探索者";

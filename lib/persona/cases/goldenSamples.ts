@@ -90,7 +90,7 @@ export const GOLDEN_SAMPLES: readonly GoldenSample[] = [
     greenScore: 100,
     blueScore: 30,
     cover: "绿色维度突出",
-    expectedPersonaTitle: "共鸣者",
+    expectedPersonaTitle: "联结者",
     expectedExclusiveColorName: "翡翠绿",
   },
   {

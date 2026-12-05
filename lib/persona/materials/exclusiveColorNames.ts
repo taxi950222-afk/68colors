@@ -92,7 +92,7 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
     { name: "紫陌", h: 295, s: 0.35, l: 0.58, chroma: "muted", depth: "bright" },
   ],
   pink: [
-    { name: "樱雾粉", h: 340, s: 0.35, l: 0.72, chroma: "muted", depth: "bright" },
+    { name: "樱雾紫", h: 300, s: 0.12, l: 0.55, chroma: "muted", depth: "mid" },
     { name: "玫瑰粉", h: 330, s: 0.7, l: 0.55, chroma: "soft", depth: "mid" },
     { name: "晚霞粉", h: 350, s: 0.75, l: 0.58, chroma: "soft", depth: "bright" },
     { name: "蜜桃粉", h: 350, s: 0.55, l: 0.72, chroma: "soft", depth: "bright" },

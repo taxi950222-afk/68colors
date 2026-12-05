@@ -55,6 +55,7 @@ export type PersonaProfile = {
   title: string;
   keywords: readonly string[];
   coreDescription: string;
+  /** Exclusive poetic line for the color name, e.g. 星辰坠入暮色时晕开的光晕 */
   detailDescription: string;
   charm: string;
   closing: string;

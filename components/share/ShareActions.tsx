@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import { ResultCard } from "@/components/share/ResultCard";
+import { useState, useSyncExternalStore, type RefObject } from "react";
 import type { ChromaResult } from "@/lib/result/buildResult";
 import {
   canShareImageFile,
@@ -15,10 +14,10 @@ import {
 
 type ShareActionsProps = {
   result: ChromaResult;
+  captureRef: RefObject<HTMLElement | null>;
 };
 
-export function ShareActions({ result }: ShareActionsProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
+export function ShareActions({ result, captureRef }: ShareActionsProps) {
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
   const [message, setMessage] = useState("");
   const shareAvailable = useSyncExternalStore(
@@ -28,7 +27,7 @@ export function ShareActions({ result }: ShareActionsProps) {
   );
 
   const capture = async () => {
-    const node = cardRef.current?.querySelector<HTMLElement>("[data-result-card]");
+    const node = captureRef.current;
     if (!node) {
       throw new Error("找不到结果卡片。");
     }
@@ -76,15 +75,6 @@ export function ShareActions({ result }: ShareActionsProps) {
 
   return (
     <div className="mt-3">
-      <div
-        ref={cardRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 w-[360px]"
-        style={{ left: "-10000px" }}
-      >
-        <ResultCard result={result} />
-      </div>
-
       <div className="flex gap-2">
         <button
           type="button"
