@@ -23,15 +23,39 @@
 }
 
 html {
-  overflow-x: clip;
+  height: 100%;
   max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
+  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  overflow-x: clip;
+}
+
+/* Quark / older WebViews ignore `dvh` and `overflow: clip`. */
+.page-frame {
+  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.page-frame-fixed {
+  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100%;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: hidden;
 }
 
 .chroma-orb {

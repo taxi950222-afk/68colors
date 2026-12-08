@@ -96,7 +96,7 @@ export function QuizFlow() {
   };
 
   return (
-    <div className="flex min-h-dvh w-full max-w-[100vw] flex-col overflow-x-clip bg-background text-foreground">
+    <div className="page-frame page-frame-fixed flex w-full flex-col bg-background text-foreground">
       <div
         className="mx-auto w-full max-w-[430px] shrink-0 px-5 pt-5 sm:max-w-xl"
         style={{

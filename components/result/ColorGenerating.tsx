@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type CSSProperties } from "react";
 import {
   relativeLuminanceFromRgb,
   scoresToPersonalColor,
@@ -16,9 +16,6 @@ import { buildResultFromAnswers } from "@/lib/result/buildResult";
 import { BRAND_MARK } from "@/lib/copy/brand";
 import { routes } from "@/lib/routes";
 
-const DISC = 224;
-const PAINT = 360;
-const CORE_INSET = (PAINT - DISC) / 2;
 const SLOW = 2;
 const FULL_BASE_MS = 4000 * SLOW;
 const FULL_MS = 6000;
@@ -103,26 +100,32 @@ export function ColorGenerating() {
   }, [isClient, result, router, totalMs]);
 
   return (
-    <div className="relative flex min-h-dvh w-full max-w-[100vw] flex-col overflow-x-clip bg-background text-foreground">
+    <div className="page-frame page-frame-fixed relative flex w-full flex-col bg-background text-foreground">
       <main
-        className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-1 flex-col items-center px-5 sm:max-w-xl"
+        className="mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col items-center px-5 sm:max-w-xl"
         style={{
           paddingTop: "max(1.5rem, env(safe-area-inset-top))",
           paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
         }}
       >
         <div
-          className="relative min-h-0 w-full flex-1 overflow-visible"
-          style={{ isolation: "isolate" }}
+          className="relative min-h-0 w-full flex-1 overflow-hidden"
+          style={
+            {
+              isolation: "isolate",
+              "--paint": "min(360px, 86vw, 46vh)",
+              "--disc": "min(224px, 54vw, 29vh)",
+            } as CSSProperties
+          }
           aria-hidden="true"
         >
           <motion.div
             className="absolute top-1/2 left-1/2 rounded-full"
             style={{
-              width: PAINT,
-              height: PAINT,
-              marginLeft: -PAINT / 2,
-              marginTop: -PAINT / 2,
+              width: "var(--paint)",
+              height: "var(--paint)",
+              marginLeft: "calc(var(--paint) / -2)",
+              marginTop: "calc(var(--paint) / -2)",
               background: `radial-gradient(circle closest-side, ${hex} 0%, transparent 100%)`,
               filter: "blur(28px)",
             }}
@@ -137,10 +140,10 @@ export function ColorGenerating() {
           <motion.div
             className="absolute top-1/2 left-1/2 rounded-full"
             style={{
-              width: DISC,
-              height: DISC,
-              marginLeft: -DISC / 2,
-              marginTop: -DISC / 2,
+              width: "var(--disc)",
+              height: "var(--disc)",
+              marginLeft: "calc(var(--disc) / -2)",
+              marginTop: "calc(var(--disc) / -2)",
               background: `radial-gradient(circle closest-side at 50% 46%, ${hex} 0%, ${hex} 68%, transparent 100%)`,
             }}
             initial={{ opacity: 0, scale: 0.82 }}
@@ -215,10 +218,10 @@ function Orb({
     <motion.div
       className="absolute top-1/2 left-1/2 z-10"
       style={{
-        width: PAINT,
-        height: PAINT,
-        marginLeft: -PAINT / 2,
-        marginTop: -PAINT / 2,
+        width: "var(--paint)",
+        height: "var(--paint)",
+        marginLeft: "calc(var(--paint) / -2)",
+        marginTop: "calc(var(--paint) / -2)",
       }}
       initial={{ x, y }}
       animate={{ x: 0, y: 0 }}
@@ -247,7 +250,7 @@ function Orb({
         style={{
           background: core,
           mixBlendMode: "multiply",
-          inset: CORE_INSET,
+          inset: "calc((var(--paint) - var(--disc)) / 2)",
         }}
         initial={{ opacity: 1, filter: "blur(0.6px)" }}
         animate={
@@ -263,7 +266,7 @@ function Orb({
       />
       <motion.span
         className="pointer-events-none absolute flex items-center justify-center text-center font-mono text-[11px] leading-4 tracking-wide"
-        style={{ color: labelColor, inset: CORE_INSET }}
+        style={{ color: labelColor, inset: "calc((var(--paint) - var(--disc)) / 2)" }}
         initial={{ opacity: 1 }}
         animate={reduced ? { opacity: 0.2 } : { opacity: [1, 0.92, 0.45, 0] }}
         transition={

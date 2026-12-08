@@ -43,7 +43,7 @@ export function ResultView() {
 
   if (!view) {
     return (
-      <div className="min-h-dvh bg-background text-foreground" />
+      <div className="page-frame bg-background text-foreground" />
     );
   }
 
@@ -59,7 +59,7 @@ export function ResultView() {
 
   return (
     <div
-      className="min-h-dvh w-full max-w-[100vw] overflow-x-clip"
+      className="page-frame w-full"
       style={{ backgroundColor: theme.background, color: theme.text }}
     >
       <main

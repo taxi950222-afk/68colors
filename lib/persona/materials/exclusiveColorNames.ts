@@ -59,7 +59,8 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
     { name: "苔原绿", h: 130, s: 0.28, l: 0.42, chroma: "muted", depth: "mid" },
     { name: "晨露绿", h: 145, s: 0.7, l: 0.68, chroma: "soft", depth: "bright" },
     { name: "青瓷绿", h: 160, s: 0.45, l: 0.58, chroma: "soft", depth: "bright" },
-    { name: "松烟绿", h: 135, s: 0.4, l: 0.28, chroma: "muted", depth: "deep" },
+    // #75766C — olive-grey soot; keep it off #33804D so that hex stays 森林绿.
+    { name: "松烟绿", h: 66, s: 0.044, l: 0.443, chroma: "muted", depth: "mid" },
     { name: "翠微绿", h: 142, s: 0.75, l: 0.42, chroma: "vivid", depth: "mid" },
     { name: "烟岚绿", h: 148, s: 0.18, l: 0.55, chroma: "muted", depth: "mid" },
   ],
@@ -73,7 +74,7 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
   ],
   blue: [
     { name: "深海蓝", h: 220, s: 0.75, l: 0.28, chroma: "soft", depth: "deep" },
-    { name: "星河蓝", h: 230, s: 0.85, l: 0.5, chroma: "vivid", depth: "mid" },
+    { name: "风鸢蓝", h: 230, s: 0.85, l: 0.5, chroma: "vivid", depth: "mid" },
     { name: "苍穹蓝", h: 210, s: 0.7, l: 0.58, chroma: "soft", depth: "bright" },
     { name: "冰晶蓝", h: 200, s: 0.65, l: 0.72, chroma: "soft", depth: "bright" },
     { name: "雾岚蓝", h: 215, s: 0.25, l: 0.55, chroma: "muted", depth: "mid" },

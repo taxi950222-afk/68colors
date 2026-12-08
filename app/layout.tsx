@@ -42,7 +42,7 @@ export default function RootLayout({
       lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full max-w-[100vw] overflow-x-clip bg-background font-sans text-foreground">
+      <body className="max-w-[100vw] bg-background font-sans text-foreground">
         {children}
       </body>
     </html>

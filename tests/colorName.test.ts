@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nameFromOklch } from "@/lib/color/colorName";
+import { identifyColorFromRgb } from "@/lib/persona/colorIdentity";
+import { nameExclusiveColor } from "@/lib/persona/exclusiveColorName";
 import {
   COLOR_DESCRIPTIONS,
   missingColorDescriptions,
@@ -79,6 +81,41 @@ describe("color names follow appearance", () => {
     });
     expect(result.persona.colorIdentity.family).toBe("neutral");
     expect(result.persona.exclusiveColorName).toBe("银灰");
+  });
+
+  it("names #33804D as 森林绿, not 松烟绿", () => {
+    const result = buildResultFromScores({
+      redScore: 20,
+      greenScore: 50,
+      blueScore: 30,
+    });
+    expect(result.color.hex).toBe("#33804D");
+    expect(result.persona.colorIdentity.family).toBe("green");
+    expect(result.persona.exclusiveColorName).toBe("森林绿");
+  });
+
+  it("names pine-soot grey #75766C as 松烟绿", () => {
+    const identity = identifyColorFromRgb({ r: 0x75, g: 0x76, b: 0x6c });
+    expect(identity.family).toBe("green");
+    expect(nameExclusiveColor(identity)).toBe("松烟绿");
+
+    const nearest = buildResultFromScores({
+      redScore: 50,
+      greenScore: 50,
+      blueScore: 40,
+    });
+    expect(nearest.color.hex).toBe("#808066");
+    expect(nearest.persona.exclusiveColorName).toBe("松烟绿");
+  });
+
+  it("keeps the original 森林绿 hex #1A6633 as 森林绿", () => {
+    const result = buildResultFromScores({
+      redScore: 10,
+      greenScore: 40,
+      blueScore: 20,
+    });
+    expect(result.color.hex).toBe("#1A6633");
+    expect(result.persona.exclusiveColorName).toBe("森林绿");
   });
 
   it("names chartreuse / olive as yellow, not green", () => {

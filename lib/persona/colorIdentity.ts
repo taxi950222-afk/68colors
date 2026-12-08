@@ -35,6 +35,11 @@ export function identifyColorFromRgb(rgb: {
 }
 
 export function classifyFamily(hue: number, saturation: number, lightness: number): ColorFamily {
+  const h = wrapHue(hue);
+  // #75766C-class pine soot: muted olive-grey still reads as 松烟绿, not 银灰.
+  const mutedOlive =
+    saturation < 0.22 && h >= 58 && h < 78 && lightness > 0.18 && lightness < 0.72;
+
   // Near black / near white only collapse when nearly achromatic.
   // Pale mint (#E6FFE6) and deep tinted hues keep their family.
   if ((lightness < 0.06 || lightness > 0.94) && saturation < 0.12) {
@@ -42,11 +47,10 @@ export function classifyFamily(hue: number, saturation: number, lightness: numbe
   }
   // Only true near-greys. Soft tinted hues (e.g. muted greens around s≈0.10–0.15)
   // must keep their hue family — otherwise exclusive names collapse to 银灰/霜色.
-  if (saturation < 0.08) {
+  if (saturation < 0.08 && !mutedOlive) {
     return "neutral";
   }
 
-  const h = wrapHue(hue);
   // Continuous hue bands with soft transitions (not dimension-based).
   if (h < 18 || h >= 345) {
     return "red";
@@ -54,8 +58,11 @@ export function classifyFamily(hue: number, saturation: number, lightness: numbe
   if (h < 42) {
     return "orange";
   }
-  // Through chartreuse / olive (~68–78°); stopping at 68 named yellow-greens as 绿.
+  // Chromatic chartreuse / olive stay yellow; muted olive-grey is green (松烟绿).
   if (h < 78) {
+    if (mutedOlive) {
+      return "green";
+    }
     return "yellow";
   }
   if (h < 155) {

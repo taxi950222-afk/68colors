@@ -4,7 +4,7 @@ import { BRAND_MARK } from "@/lib/copy/brand";
 
 export function HomePage() {
   return (
-    <div className="relative flex min-h-dvh w-full max-w-[100vw] flex-col overflow-x-clip bg-background text-foreground">
+    <div className="page-frame relative flex w-full flex-col bg-background text-foreground">
       <ColorAura />
       <main
         className="relative mx-auto flex w-full max-w-[430px] flex-1 flex-col items-center justify-center px-6 sm:max-w-xl"
