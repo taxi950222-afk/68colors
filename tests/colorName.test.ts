@@ -108,6 +108,31 @@ describe("color names follow appearance", () => {
     expect(nearest.persona.exclusiveColorName).toBe("松烟绿");
   });
 
+  it("renames 灼华红 to 陶朱红", () => {
+    const result = buildResultFromScores({
+      redScore: 70,
+      greenScore: 50,
+      blueScore: 50,
+    });
+    expect(result.persona.exclusiveColorName).toBe("陶朱红");
+    expect(COLOR_DESCRIPTIONS["陶朱红"]).toBe("赤陶土烧制后的温润色泽");
+  });
+
+  it("names sunset rose #FF8B9A as 晚霞粉", () => {
+    const identity = identifyColorFromRgb({ r: 0xff, g: 0x8b, b: 0x9a });
+    expect(identity.family).toBe("pink");
+    expect(nameExclusiveColor(identity)).toBe("晚霞粉");
+
+    const nearest = buildResultFromScores({
+      redScore: 100,
+      greenScore: 50,
+      blueScore: 60,
+    });
+    expect(nearest.color.hex).toBe("#FF8099");
+    expect(nearest.persona.colorIdentity.family).toBe("pink");
+    expect(nearest.persona.exclusiveColorName).toBe("晚霞粉");
+  });
+
   it("names the old 深海蓝 slot as 克莱因蓝", () => {
     const result = buildResultFromScores({
       redScore: 10,

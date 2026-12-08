@@ -1,11 +1,18 @@
 import { ColorAura } from "@/components/home/ColorAura";
 import { StartButton } from "@/components/home/StartButton";
-import { BRAND_MARK } from "@/lib/copy/brand";
+import { APP_VERSION_LABEL, BRAND_MARK } from "@/lib/copy/brand";
 
 export function HomePage() {
   return (
     <div className="page-frame relative flex w-full flex-col bg-background text-foreground">
       <ColorAura />
+      <p
+        className="pointer-events-none absolute right-5 font-mono text-[11px] leading-none tracking-wide text-muted"
+        style={{ top: "max(1rem, env(safe-area-inset-top))" }}
+        aria-label={`版本 ${APP_VERSION_LABEL}`}
+      >
+        {APP_VERSION_LABEL}
+      </p>
       <main
         className="relative mx-auto flex w-full max-w-[430px] flex-1 flex-col items-center justify-center px-6 sm:max-w-xl"
         style={{

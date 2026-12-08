@@ -51,7 +51,14 @@ export function classifyFamily(hue: number, saturation: number, lightness: numbe
     return "neutral";
   }
 
+  // #FF8B9A-class sunset rose: bright wrapped hues stay pink, not red.
+  const sunsetPink =
+    saturation >= 0.35 && lightness >= 0.68 && (h >= 345 || h < 8);
+
   // Continuous hue bands with soft transitions (not dimension-based).
+  if (sunsetPink) {
+    return "pink";
+  }
   if (h < 18 || h >= 345) {
     return "red";
   }

@@ -32,7 +32,7 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
     { name: "榴火红", h: 10, s: 0.88, l: 0.36, chroma: "vivid", depth: "deep" },
     { name: "丹霞红", h: 2, s: 0.7, l: 0.55, chroma: "soft", depth: "bright" },
     { name: "暮焰红", h: 8, s: 0.45, l: 0.28, chroma: "muted", depth: "deep" },
-    { name: "灼华红", h: 15, s: 0.35, l: 0.58, chroma: "muted", depth: "mid" },
+    { name: "陶朱红", h: 15, s: 0.35, l: 0.58, chroma: "muted", depth: "mid" },
   ],
   orange: [
     { name: "柿火橙", h: 22, s: 0.9, l: 0.38, chroma: "vivid", depth: "deep" },
@@ -95,7 +95,8 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
   pink: [
     { name: "樱雾紫", h: 300, s: 0.12, l: 0.55, chroma: "muted", depth: "mid" },
     { name: "玫瑰粉", h: 330, s: 0.7, l: 0.55, chroma: "soft", depth: "mid" },
-    { name: "晚霞粉", h: 350, s: 0.75, l: 0.58, chroma: "soft", depth: "bright" },
+    // #FF8B9A — sunset rose; hue wraps into pink, not 绯霞红.
+    { name: "晚霞粉", h: 352.2, s: 1, l: 0.773, chroma: "vivid", depth: "bright" },
     { name: "蜜桃粉", h: 350, s: 0.55, l: 0.72, chroma: "soft", depth: "bright" },
     { name: "霞光粉", h: 335, s: 0.45, l: 0.65, chroma: "muted", depth: "bright" },
     { name: "桃夭粉", h: 345, s: 0.55, l: 0.68, chroma: "soft", depth: "bright" },
