@@ -73,7 +73,7 @@ export const COLOR_NAME_PROTOS: Record<ColorFamily, readonly ColorNameProto[]> =
     { name: "澄湾青", h: 172, s: 0.4, l: 0.65, chroma: "soft", depth: "bright" },
   ],
   blue: [
-    { name: "深海蓝", h: 220, s: 0.75, l: 0.28, chroma: "soft", depth: "deep" },
+    { name: "克莱因蓝", h: 220, s: 0.75, l: 0.28, chroma: "soft", depth: "deep" },
     { name: "风鸢蓝", h: 230, s: 0.85, l: 0.5, chroma: "vivid", depth: "mid" },
     { name: "苍穹蓝", h: 210, s: 0.7, l: 0.58, chroma: "soft", depth: "bright" },
     { name: "冰晶蓝", h: 200, s: 0.65, l: 0.72, chroma: "soft", depth: "bright" },

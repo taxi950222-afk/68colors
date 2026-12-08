@@ -108,6 +108,17 @@ describe("color names follow appearance", () => {
     expect(nearest.persona.exclusiveColorName).toBe("松烟绿");
   });
 
+  it("names the old 深海蓝 slot as 克莱因蓝", () => {
+    const result = buildResultFromScores({
+      redScore: 10,
+      greenScore: 30,
+      blueScore: 70,
+    });
+    expect(result.color.hex).toBe("#1A4DB3");
+    expect(result.persona.exclusiveColorName).toBe("克莱因蓝");
+    expect(COLOR_DESCRIPTIONS["克莱因蓝"]).toBe("纯粹之蓝");
+  });
+
   it("keeps the original 森林绿 hex #1A6633 as 森林绿", () => {
     const result = buildResultFromScores({
       redScore: 10,
